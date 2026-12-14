@@ -36,7 +36,7 @@ export default function SignupPage() {
         throw error;
       }
 
-      window.location.href = "/dashboard";
+      window.location.href = "/onboarding";
       
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "An error occurred during signup";

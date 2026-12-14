@@ -63,13 +63,21 @@ export default async function CardsPage() {
                 <p className="text-sm text-[#777777] mb-4">{card.title || "No title"}</p>
                 <div className="flex items-center justify-between pt-4 border-t border-[#EAEAEA] mt-auto">
                   <span className="text-xs text-[#777777]">/{card.slug}</span>
-                  <Link 
-                    href={`/card/${card.slug}`}
-                    target="_blank"
-                    className="text-sm font-medium text-[#7657F6] hover:text-[#6344e5]"
-                  >
-                    View
-                  </Link>
+                  <div className="flex items-center gap-3">
+                    <Link 
+                      href={`/dashboard/cards/${card.id}`}
+                      className="text-sm font-medium text-[#777777] hover:text-[#171717]"
+                    >
+                      Edit
+                    </Link>
+                    <Link 
+                      href={`/card/${card.slug}`}
+                      target="_blank"
+                      className="text-sm font-medium text-[#7657F6] hover:text-[#6344e5]"
+                    >
+                      View
+                    </Link>
+                  </div>
                 </div>
               </div>
             </AnimatedCard>

@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { MapPin, Globe, Mail } from "lucide-react";
+import Link from "next/link";
 import { ContactForm } from "@/components/public/contact-form";
 
 export const dynamic = 'force-dynamic';
@@ -56,11 +57,30 @@ export default async function PublicIdentityPage({
     .eq("is_published", true)
     .order("created_at", { ascending: false });
 
-  const theme = identity.theme_config || { accentColor: "#7657F6", layout: "classic" };
-  const isMinimal = theme.layout === "minimal";
+    const theme = identity.theme_config || {
+      accentColor: "#7657F6",
+      layout: "classic",
+      font: "sans",
+      radius: "12px",
+      bgStyle: "plain",
+    };
+    const isMinimal = theme.layout === "minimal";
+    const isSerif = theme.font === "serif";
+    const isMono = theme.font === "mono";
+    const isDarkBg = theme.bgStyle === "dark";
+    const isPaper = theme.bgStyle === "paper";
+    const fontClass = isSerif ? "font-serif" : isMono ? "font-mono" : "font-sans";
 
   return (
-    <div className={`min-h-screen ${isMinimal ? "bg-[#F9F9F8]" : "bg-[#F8F8F6]"}`}>
+    <div className={`min-h-screen ${fontClass} ${
+      isDarkBg
+        ? "bg-[#101114] text-[#F8F8F6]"
+        : isPaper
+        ? "bg-[#F4F1EC]"
+        : isMinimal
+        ? "bg-[#F9F9F8]"
+        : "bg-[#F8F8F6]"
+    }`}>
       
       {/* Cover Image / Header Background */}
       <div className={`relative overflow-hidden ${isMinimal ? "h-40" : "h-72"}`}>
@@ -77,7 +97,12 @@ export default async function PublicIdentityPage({
 
       {/* Main Content */}
       <div className={`mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pb-24 ${isMinimal ? "max-w-2xl -mt-20" : "max-w-5xl -mt-32"}`}>
-        <div className={`bg-white rounded-[2rem] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] border border-[#EAEAEA] ${isMinimal ? "p-8 sm:p-12" : "p-8 sm:p-12"}`}>
+      <div
+          className={`${isDarkBg ? "bg-[#191A20] text-[#F8F8F6]" : "bg-white"} ${
+            isMinimal ? "p-8 sm:p-12" : "p-8 sm:p-12"
+          } ${isDarkBg ? "" : "shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] border border-[#EAEAEA]"}`}
+          style={{ borderRadius: theme.radius || "12px" }}
+        >
           
           <div className={`flex flex-col gap-6 mb-12 ${isMinimal ? "items-center text-center -mt-24" : "sm:flex-row items-start sm:items-end -mt-24 sm:-mt-28"}`}>
             <div 
@@ -92,10 +117,10 @@ export default async function PublicIdentityPage({
             </div>
             
             <div className="flex-1 pb-2">
-              <h1 className={`font-bold text-[#171717] tracking-tight ${isMinimal ? "text-4xl sm:text-5xl" : "text-4xl sm:text-5xl"}`}>
+              <h1 className={`font-bold tracking-tight ${isDarkBg ? "text-[#F8F8F6]" : "text-[#171717]"} ${isMinimal ? "text-4xl sm:text-5xl" : "text-4xl sm:5xl"}`}>
                 {identity.full_name}
               </h1>
-              <p className="text-xl text-[#777777] mt-2 font-medium tracking-tight">
+              <p className={`text-xl mt-2 font-medium tracking-tight ${isDarkBg ? "text-[#AAAAAA]" : "text-[#777777]"}`}>
                 {identity.professional_title}
               </p>
               
@@ -124,13 +149,13 @@ export default async function PublicIdentityPage({
           <div className={`grid grid-cols-1 gap-12 ${isMinimal ? "" : "md:grid-cols-12"}`}>
             <div className={`${isMinimal ? "" : "md:col-span-7"} space-y-12`}>
               <div className="space-y-6">
-                <h2 
+              <h2 
                   className={`text-xs font-bold uppercase tracking-widest ${isMinimal ? "text-center" : ""}`}
                   style={{ color: theme.accentColor }}
                 >
                   About
                 </h2>
-                <div className={`prose prose-lg text-[#333] leading-relaxed ${isMinimal ? "text-center mx-auto" : ""}`}>
+                <div className={`prose prose-lg leading-relaxed ${isDarkBg ? "text-[#CCCCCC]" : "text-[#333]"} ${isMinimal ? "text-center mx-auto" : ""}`}>
                   <p className="whitespace-pre-wrap">
                     {identity.bio || "No bio added yet."}
                   </p>
@@ -146,8 +171,8 @@ export default async function PublicIdentityPage({
                     Selected Work
                   </h2>
                   <div className={`grid gap-6 ${isMinimal ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"}`}>
-                    {projects.map((project) => (
-                      <div key={project.id} className="group cursor-pointer">
+                  {projects.map((project) => (
+                      <Link key={project.id} href={`/${username}/projects/${project.slug}`} className="group cursor-pointer block">
                         <div className="aspect-video bg-[#F8F8F6] rounded-2xl overflow-hidden border border-[#EAEAEA] mb-4 relative">
                           {project.featured_image_url ? (
                             <img 
@@ -161,10 +186,10 @@ export default async function PublicIdentityPage({
                         </div>
                         <div>
                           <p className="text-xs font-semibold mb-1" style={{ color: theme.accentColor }}>{project.category || "Project"}</p>
-                          <h3 className="text-lg font-semibold text-[#171717]">{project.title}</h3>
-                          <p className="text-sm text-[#777777] mt-1 line-clamp-2">{project.short_description}</p>
+                          <h3 className={`text-lg font-semibold group-hover:underline ${isDarkBg ? "text-[#F8F8F6]" : "text-[#171717]"}`}>{project.title}</h3>
+                          <p className={`text-sm mt-1 line-clamp-2 ${isDarkBg ? "text-[#AAAAAA]" : "text-[#777777]"}`}>{project.short_description}</p>
                         </div>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 </div>
