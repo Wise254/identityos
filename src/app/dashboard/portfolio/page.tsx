@@ -42,7 +42,7 @@ export default async function PortfolioPage() {
           <ImageIcon className="w-12 h-12 text-[#EAEAEA] mx-auto mb-4" />
           <h3 className="text-lg font-medium text-[#171717]">No projects yet</h3>
           <p className="text-[#777777] mt-1 mb-6 max-w-sm mx-auto">
-            You haven't added any portfolio projects. Start showcasing your work.
+            You haven&apos;t added any portfolio projects. Start showcasing your work.
           </p>
           <Link 
             href="/dashboard/portfolio/new"
@@ -67,7 +67,7 @@ export default async function PortfolioPage() {
                 </div>
                 <div className="p-6 flex-1 flex flex-col">
                   <p className="text-xs font-semibold text-[#7657F6] uppercase tracking-wider mb-1">
-                    {(project.identities as any)?.full_name || "Unknown Identity"}
+                  {(project.identities as { full_name: string } | null)?.full_name || "Unknown Identity"}
                   </p>
                   <h3 className="text-lg font-semibold text-[#171717] mb-2">{project.title}</h3>
                   <p className="text-sm text-[#777777] mb-4 line-clamp-2 flex-1">

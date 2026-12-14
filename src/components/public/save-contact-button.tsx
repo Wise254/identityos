@@ -3,7 +3,16 @@
 import { Download } from "lucide-react";
 import { downloadVCard } from "@/lib/vcard";
 
-export function SaveContactButton({ card }: { card: any }) {
+type Card = {
+  name: string;
+  title?: string | null;
+  company?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+};
+
+export function SaveContactButton({ card }: { card: Card }) {
   return (
     <button
       onClick={() => downloadVCard(card)}

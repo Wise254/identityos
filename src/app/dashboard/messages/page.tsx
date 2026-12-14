@@ -1,7 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { format } from "date-fns";
 import { Mail, Reply } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export default async function MessagesPage() {
   const supabase = await createClient();

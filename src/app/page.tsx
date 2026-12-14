@@ -11,7 +11,7 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
 
   // 1. Fetch user's identities
-  const { data: identities, error: idError } = await supabase
+  const { data: identities } = await supabase
     .from("identities")
     .select("*")
     .eq("user_id", user?.id);
@@ -108,7 +108,7 @@ export default async function DashboardPage() {
         <div className="bg-white border border-[#EAEAEA] rounded-2xl p-12 text-center">
           <h3 className="text-lg font-medium text-[#171717]">Create your first identity</h3>
           <p className="text-[#777777] mt-1 mb-6 max-w-sm mx-auto">
-            You haven't created any digital identities yet. Start by creating one to showcase your work.
+            You haven&apos;t created any digital identities yet. Start by creating one to showcase your work.
           </p>
           <Link 
             href="/dashboard/identities/new"

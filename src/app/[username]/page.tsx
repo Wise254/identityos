@@ -2,7 +2,6 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { MapPin, Globe, Mail } from "lucide-react";
-import Link from "next/link";
 import { ContactForm } from "@/components/public/contact-form";
 
 export const dynamic = 'force-dynamic';

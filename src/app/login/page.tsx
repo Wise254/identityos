@@ -43,7 +43,7 @@ export default function LoginPage() {
             Welcome back
           </h2>
           <p className="mt-2 text-sm text-[#777777]">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
             <Link href="/signup" className="font-medium text-[#7657F6] hover:underline">
               Sign up
             </Link>

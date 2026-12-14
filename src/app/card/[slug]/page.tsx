@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
-import { Mail, Phone, Globe, Building2, Download } from "lucide-react";
+import { Mail, Phone, Globe, Building2 } from "lucide-react";
 import { SaveContactButton } from "@/components/public/save-contact-button";
 
 export const dynamic = 'force-dynamic';

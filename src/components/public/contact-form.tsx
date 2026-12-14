@@ -1,40 +1,53 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { submitContact } from "@/app/actions/contact";
 
 export function ContactForm({ identityId }: { identityId: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  
-  const supabase = createClient();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus("loading");
     setErrorMessage("");
 
-    const { error } = await supabase.from("contact_submissions").insert({
-      identity_id: identityId,
-      sender_name: name,
-      sender_email: email,
-      message: message,
+    // Client-side pre-check (matches server schema)
+    const clientErrors: string[] = [];
+    if (name.trim().length < 3) clientErrors.push("Name must be at least 3 characters");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) clientErrors.push("Please enter a valid email address");
+    if (message.trim().length < 10) clientErrors.push("Message must be at least 10 characters");
+
+    if (clientErrors.length > 0) {
+      setErrorMessage(clientErrors.join(" • "));
+      setStatus("error");
+      return;
+    }
+
+    setStatus("loading");
+
+    const result = await submitContact({
+      identityId,
+      senderName: name,
+      senderEmail: email,
+      message,
+      honeypot,
     });
 
-    if (error) {
-      setErrorMessage("Something went wrong. Please try again.");
-      setStatus("error");
-    } else {
+    if (result.success) {
       setStatus("success");
       setName("");
       setEmail("");
       setMessage("");
+    } else {
+      setErrorMessage(result.error || "Something went wrong.");
+      setStatus("error");
     }
   };
 
@@ -42,7 +55,9 @@ export function ContactForm({ identityId }: { identityId: string }) {
     return (
       <div className="bg-[#16865B]/10 border border-[#16865B]/20 p-6 rounded-xl text-center">
         <h3 className="text-[#16865B] font-semibold mb-1">Message sent!</h3>
-        <p className="text-sm text-[#16865B]/80">Thank you for reaching out. I'll get back to you soon.</p>
+        <p className="text-sm text-[#16865B]/80">
+          Thank you for reaching out. I&apos;ll get back to you soon.
+        </p>
       </div>
     );
   }
@@ -55,12 +70,27 @@ export function ContactForm({ identityId }: { identityId: string }) {
         </div>
       )}
 
+      {/* Honeypot field — hidden from humans, catches bots */}
+      <div style={{ position: "absolute", left: "-9999px" }} aria-hidden="true">
+        <label htmlFor="website">Leave this empty</label>
+        <input
+          id="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="senderName">Your Name</Label>
           <Input
             id="senderName"
             required
+            minLength={2}
+            maxLength={100}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="John Doe"
@@ -86,6 +116,8 @@ export function ContactForm({ identityId }: { identityId: string }) {
         <textarea
           id="senderMessage"
           required
+          minLength={10}
+          maxLength={2000}
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
@@ -94,8 +126,8 @@ export function ContactForm({ identityId }: { identityId: string }) {
         />
       </div>
 
-      <Button 
-        type="submit" 
+      <Button
+        type="submit"
         disabled={status === "loading"}
         className="w-full bg-[#7657F6] text-white hover:bg-[#6344e5]"
       >

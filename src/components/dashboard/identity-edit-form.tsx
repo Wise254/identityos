@@ -7,7 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function IdentityEditForm({ identity }: { identity: any }) {
+type Identity = {
+  id: string;
+  full_name: string | null;
+  professional_title: string | null;
+  bio: string | null;
+  location: string | null;
+  is_published: boolean;
+};
+
+export function IdentityEditForm({ identity }: { identity: Identity }) {
   const [fullName, setFullName] = useState(identity.full_name || "");
   const [title, setTitle] = useState(identity.professional_title || "");
   const [bio, setBio] = useState(identity.bio || "");

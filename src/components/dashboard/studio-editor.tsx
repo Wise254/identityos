@@ -5,7 +5,16 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
-export function StudioEditor({ identity }: { identity: any }) {
+type StudioIdentity = {
+  id: string;
+  full_name: string | null;
+  username: string;
+  professional_title: string | null;
+  bio: string | null;
+  theme_config: { accentColor?: string; layout?: string } | null;
+};
+
+export function StudioEditor({ identity }: { identity: StudioIdentity }) {
   const initialConfig = identity.theme_config || { accentColor: "#7657F6", layout: "classic" };
   
   const [accentColor, setAccentColor] = useState(initialConfig.accentColor);

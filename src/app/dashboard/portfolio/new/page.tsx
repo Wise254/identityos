@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { UploadCloud } from "lucide-react";
 
 export default function NewProjectPage() {
-  const [identities, setIdentities] = useState<any[]>([]);
+  type Identity = { id: string; full_name: string };
+  const [identities, setIdentities] = useState<Identity[]>([]);
   const [selectedIdentity, setSelectedIdentity] = useState("");
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");

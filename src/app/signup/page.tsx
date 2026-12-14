@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -14,7 +13,6 @@ export default function SignupPage() {
   const [fullName, setFullName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
   const supabase = createClient();
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -38,11 +36,11 @@ export default function SignupPage() {
         throw error;
       }
 
-      // Force a hard navigation to bypass any client router caching issues
       window.location.href = "/dashboard";
       
-    } catch (err: any) {
-      setError(err.message || "An error occurred during signup");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "An error occurred during signup";
+      setError(message);
       setLoading(false);
     }
   };

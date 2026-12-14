@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { Plus, ExternalLink } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnimatedGrid, AnimatedCard } from "@/components/dashboard/animated-grid";
 
@@ -32,7 +32,7 @@ export default async function IdentitiesPage() {
         <div className="bg-white border border-[#EAEAEA] rounded-2xl p-12 text-center">
           <h3 className="text-lg font-medium text-[#171717]">No identities yet</h3>
           <p className="text-[#777777] mt-1 mb-6 max-w-sm mx-auto">
-            You haven't created any digital identities. Start by creating one.
+            You haven&apos;t created any digital identities. Start by creating one.
           </p>
           <Link 
             href="/dashboard/identities/new"
