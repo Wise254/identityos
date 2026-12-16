@@ -65,7 +65,7 @@ The 7 remaining warnings are cosmetic (`<img>` element usage — optimization de
 | Auth | Missing forgot-password + email verification page | High |
 | Settings | Missing `/dashboard/settings` page | High |
 | Domains | Missing custom domain flow | High |
-| Billing | Missing Stripe integration | High |
+| Billing | Stripe placeholder page added at `/dashboard/billing`; real integration pending | High (deferred) |
 | Admin | Missing `/admin/*` routes | Medium |
 | Docs | Missing `README.md`, `ARCHITECTURE.md`, etc. | Medium |
 

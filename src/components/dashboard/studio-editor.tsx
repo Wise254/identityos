@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { normalizeDocument, WebsiteDocument, SectionType } from "@/lib/website-document";
+import { TEMPLATES, TEMPLATE_CATEGORIES, getTemplate } from "@/lib/templates";
 
 type StudioIdentity = {
   id: string;
@@ -20,6 +21,7 @@ type StudioIdentity = {
     bgStyle?: string;
   } | null;
   website_document?: WebsiteDocument | null;
+  template_id?: string | null;
 };
 
 export function StudioEditor({ identity }: { identity: StudioIdentity }) {
@@ -36,6 +38,7 @@ export function StudioEditor({ identity }: { identity: StudioIdentity }) {
   const [font, setFont] = useState(initialConfig.font || "sans");
   const [radius, setRadius] = useState(initialConfig.radius || "12px");
   const [bgStyle, setBgStyle] = useState(initialConfig.bgStyle || "plain");
+  const [templateId, setTemplateId] = useState<string>(identity.template_id || "the-founder");
   const [websiteDocument, setWebsiteDocument] = useState<WebsiteDocument>(
     normalizeDocument(identity.website_document)
   );
@@ -92,6 +95,7 @@ export function StudioEditor({ identity }: { identity: StudioIdentity }) {
       .update({
         theme_config: { accentColor, layout, font, radius, bgStyle },
         website_document: websiteDocument,
+        template_id: templateId,
       })
       .eq("id", identity.id);
 
@@ -110,6 +114,60 @@ export function StudioEditor({ identity }: { identity: StudioIdentity }) {
     <div className="flex-1 flex overflow-hidden">
       {/* Left Panel - Settings */}
       <div className="w-80 border-r border-[#EAEAEA] bg-white overflow-y-auto p-6 space-y-8">
+
+        {/* TEMPLATES */}
+        <div>
+          <h3 className="text-sm font-semibold text-[#171717] uppercase tracking-wider mb-2">
+            Template
+          </h3>
+          <p className="text-xs text-[#777777] mb-4">
+            Pick a starting design. You can still customize colors below.
+          </p>
+          <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+            {TEMPLATES.map((template) => {
+              const isActive = templateId === template.id;
+              return (
+                <button
+                  key={template.id}
+                  type="button"
+                  onClick={() => {
+                    setTemplateId(template.id);
+                    setAccentColor(template.theme.accentColor);
+                    setLayout(template.theme.layout);
+                    setFont(template.theme.font);
+                    setRadius(template.theme.radius);
+                    setBgStyle(template.theme.bgStyle);
+                  }}
+                  className={`w-full text-left p-3 rounded-lg border transition-all ${
+                    isActive
+                      ? "border-[#7657F6] bg-[#F0ECFF]"
+                      : "border-[#EAEAEA] hover:border-[#D0D0D0]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="w-10 h-10 rounded-md shrink-0 flex items-center justify-center text-xs font-bold border border-[#EAEAEA]"
+                      style={{
+                        backgroundColor: template.preview.bg,
+                        color: template.preview.accent,
+                      }}
+                    >
+                      Aa
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-[#171717] truncate">
+                        {template.name}
+                      </p>
+                      <p className="text-[10px] text-[#777777] uppercase tracking-wide">
+                        {template.category}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {/* DESIGN */}
         <div>

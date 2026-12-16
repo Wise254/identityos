@@ -171,6 +171,18 @@ export function DashboardSidebar() {
       {/* Bottom section */}
       <div className="p-3 border-t border-[#EAEAEA] space-y-1">
         <Link
+          href="/dashboard/billing"
+          className={cn(
+            "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+            pathname === "/dashboard/billing"
+              ? "bg-[#F0ECFF] text-[#7657F6]"
+              : "text-[#777777] hover:bg-[#F8F8F6] hover:text-[#171717]"
+          )}
+        >
+          <CreditCard className="w-5 h-5" />
+          Billing
+        </Link>
+        <Link
           href="/dashboard/settings"
           className={cn(
             "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",

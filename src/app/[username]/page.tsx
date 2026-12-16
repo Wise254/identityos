@@ -87,10 +87,15 @@ export default async function PublicIdentityPage({
     radius: "12px",
     bgStyle: "plain",
   };
-  const isMinimal = theme.layout === "minimal";
+  const layout = theme.layout || "classic";
+  const isMinimal = layout === "minimal";
+  const isEditorial = layout === "editorial";
+  const isDarkLayout = layout === "dark";
+  const isBold = layout === "bold";
+
   const isSerif = theme.font === "serif";
   const isMono = theme.font === "mono";
-  const isDarkBg = theme.bgStyle === "dark";
+  const isDarkBg = theme.bgStyle === "dark" || isDarkLayout;
   const isPaper = theme.bgStyle === "paper";
   const fontClass = isSerif ? "font-serif" : isMono ? "font-mono" : "font-sans";
 
@@ -134,7 +139,9 @@ export default async function PublicIdentityPage({
   return (
     <div
       className={`min-h-screen ${fontClass} ${
-        isDarkBg
+        isDarkLayout
+          ? "bg-[#0A0A0C] text-[#F8F8F6]"
+          : isDarkBg
           ? "bg-[#101114] text-[#F8F8F6]"
           : isPaper
           ? "bg-[#F4F1EC]"
@@ -151,10 +158,24 @@ export default async function PublicIdentityPage({
       )}
 
       {/* Cover Image / Header Background */}
-      <div className={`relative overflow-hidden ${isMinimal ? "h-40" : "h-72"}`}>
+      <div
+        className={`relative overflow-hidden ${
+          isMinimal
+            ? "h-32"
+            : isEditorial
+            ? "h-80"
+            : isBold
+            ? "h-56"
+            : "h-72"
+        }`}
+      >
         <div
           className={`absolute inset-0 ${
-            isDarkBg ? "bg-[#191A20]" : "bg-[#101114]"
+            isDarkLayout
+              ? "bg-[#0A0A0C]"
+              : isDarkBg
+              ? "bg-[#191A20]"
+              : "bg-[#101114]"
           }`}
         />
         {identity.cover_image_url && (
@@ -172,27 +193,59 @@ export default async function PublicIdentityPage({
       {/* Main Content */}
       <div
         className={`mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pb-24 ${
-          isMinimal ? "max-w-2xl -mt-20" : "max-w-5xl -mt-32"
+          isMinimal
+            ? "max-w-2xl -mt-16"
+            : isEditorial
+            ? "max-w-3xl -mt-24"
+            : isBold
+            ? "max-w-6xl -mt-20"
+            : "max-w-5xl -mt-32"
         }`}
       >
         <div
-          className={`${isDarkBg ? "bg-[#191A20] text-[#F8F8F6]" : "bg-white"} p-8 sm:p-12 ${
-            isDarkBg
+          className={`${
+            isDarkLayout
+              ? "bg-[#191A20] text-[#F8F8F6]"
+              : isDarkBg
+              ? "bg-[#191A20] text-[#F8F8F6]"
+              : isEditorial
+              ? "bg-[#FDFCF9]"
+              : "bg-white"
+          } ${
+            isEditorial ? "p-10 sm:p-16" : "p-8 sm:p-12"
+          } ${
+            isEditorial || isDarkBg || isDarkLayout
               ? ""
+              : isBold
+              ? "shadow-[0_20px_50px_-12px_rgba(118,87,246,0.15)] border-2 border-[#171717]"
               : "shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] border border-[#EAEAEA]"
           }`}
-          style={{ borderRadius: theme.radius || "12px" }}
+          style={{ borderRadius: isEditorial ? "0px" : theme.radius || "12px" }}
         >
+          {/* Accent bar for bold layout */}
+          {isBold && (
+            <div
+              className="h-1.5 w-24 mb-8 rounded-full"
+              style={{ backgroundColor: theme.accentColor }}
+            />
+          )}
+
           {/* Header */}
           <div
             className={`flex flex-col gap-6 mb-12 ${
               isMinimal
-                ? "items-center text-center -mt-24"
+                ? "items-center text-center -mt-16"
+                : isEditorial
+                ? "items-center text-center -mt-32"
+                : isBold
+                ? "items-start -mt-16"
                 : "sm:flex-row items-start sm:items-end -mt-24 sm:-mt-28"
             }`}
           >
             <div
-              className="w-32 h-32 sm:w-40 sm:h-40 rounded-full border-[6px] border-white bg-[#F0ECFF] shadow-lg flex items-center justify-center text-6xl font-bold overflow-hidden shrink-0"
+              className={`w-32 h-32 sm:w-40 sm:h-40 border-[6px] border-white bg-[#F0ECFF] shadow-lg flex items-center justify-center text-6xl font-bold overflow-hidden shrink-0 ${
+                isEditorial || isBold ? "rounded-none" : "rounded-full"
+              }`}
               style={{ color: theme.accentColor }}
             >
               {identity.profile_image_url ? (
@@ -207,10 +260,24 @@ export default async function PublicIdentityPage({
             </div>
 
             <div className="flex-1 pb-2">
-              <h1
-                className={`font-bold tracking-tight ${
+            <h1
+                className={`font-bold ${
+                  isEditorial ? "font-serif" : ""
+                } ${
+                  isBold
+                    ? "tracking-tight"
+                    : isEditorial
+                    ? "tracking-tight"
+                    : "tracking-tight"
+                } ${
                   isDarkBg ? "text-[#F8F8F6]" : "text-[#171717]"
-                } ${isMinimal ? "text-4xl sm:text-5xl" : "text-4xl sm:text-5xl"}`}
+                } ${
+                  isBold
+                    ? "text-5xl sm:text-6xl"
+                    : isEditorial
+                    ? "text-5xl sm:text-6xl"
+                    : "text-4xl sm:text-5xl"
+                }`}
               >
                 {identity.full_name}
               </h1>
@@ -271,12 +338,20 @@ export default async function PublicIdentityPage({
           {/* Content Grid */}
           <div
             className={`grid grid-cols-1 gap-12 ${
-              isMinimal ? "" : "md:grid-cols-12"
+              isMinimal
+                ? ""
+                : isEditorial
+                ? ""
+                : isBold
+                ? "md:grid-cols-2"
+                : "md:grid-cols-12"
             }`}
           >
             {/* Left: Bio + Portfolio */}
             <div
-              className={`${isMinimal ? "" : "md:col-span-7"} space-y-12`}
+              className={`${
+                isMinimal || isEditorial || isBold ? "" : "md:col-span-7"
+              } space-y-12`}
             >
               {showAbout && (
                 <div
@@ -385,7 +460,11 @@ export default async function PublicIdentityPage({
             {showContact && (
               <div
                 className={`${
-                  isMinimal ? "mt-8" : "md:col-span-5"
+                  isMinimal || isEditorial
+                    ? "mt-8"
+                    : isBold
+                    ? "md:col-span-1"
+                    : "md:col-span-5"
                 } space-y-8`}
               >
                 <div

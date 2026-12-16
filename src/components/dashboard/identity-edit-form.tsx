@@ -14,6 +14,8 @@ type Identity = {
   bio: string | null;
   location: string | null;
   is_published: boolean;
+  discoverable?: boolean | null;
+  skills?: string[] | null;
 };
 
 export function IdentityEditForm({ identity }: { identity: Identity }) {
@@ -22,6 +24,8 @@ export function IdentityEditForm({ identity }: { identity: Identity }) {
   const [bio, setBio] = useState(identity.bio || "");
   const [location, setLocation] = useState(identity.location || "");
   const [isPublished, setIsPublished] = useState(identity.is_published);
+  const [discoverable, setDiscoverable] = useState(identity.discoverable ?? false);
+  const [skillsInput, setSkillsInput] = useState((identity.skills || []).join(", "));
   
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error", text: string } | null>(null);
@@ -34,6 +38,11 @@ export function IdentityEditForm({ identity }: { identity: Identity }) {
     setLoading(true);
     setMessage(null);
 
+    const skillsArray = skillsInput
+      .split(",")
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+
     const { error } = await supabase
       .from("identities")
       .update({
@@ -42,6 +51,8 @@ export function IdentityEditForm({ identity }: { identity: Identity }) {
         bio: bio,
         location: location,
         is_published: isPublished,
+        discoverable,
+        skills: skillsArray,
       })
       .eq("id", identity.id);
 
@@ -64,24 +75,46 @@ export function IdentityEditForm({ identity }: { identity: Identity }) {
         </div>
       )}
 
-      <div className="flex items-center justify-between bg-[#F8F8F6] p-4 rounded-xl border border-[#EAEAEA]">
-        <div>
-          <Label className="text-base font-medium">Publish this identity</Label>
-          <p className="text-sm text-[#777777]">Make your profile visible to the public.</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setIsPublished(!isPublished)}
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-            isPublished ? "bg-[#16865B]" : "bg-gray-300"
-          }`}
-        >
-          <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-              isPublished ? "translate-x-6" : "translate-x-1"
+<div className="space-y-3">
+        <div className="flex items-center justify-between bg-[#F8F8F6] p-4 rounded-xl border border-[#EAEAEA]">
+          <div>
+            <Label className="text-base font-medium">Publish this identity</Label>
+            <p className="text-sm text-[#777777]">Make your profile visible to the public.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsPublished(!isPublished)}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+              isPublished ? "bg-[#16865B]" : "bg-gray-300"
             }`}
-          />
-        </button>
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                isPublished ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between bg-[#F8F8F6] p-4 rounded-xl border border-[#EAEAEA]">
+          <div>
+            <Label className="text-base font-medium">List in Explore directory</Label>
+            <p className="text-sm text-[#777777]">Let others discover you on the public directory.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDiscoverable(!discoverable)}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+              discoverable ? "bg-[#7657F6]" : "bg-gray-300"
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                discoverable ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
       </div>
 
       <div className="space-y-2">
@@ -109,6 +142,17 @@ export function IdentityEditForm({ identity }: { identity: Identity }) {
       <div className="space-y-2">
         <Label htmlFor="location">Location</Label>
         <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Nairobi, Kenya" />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="skills">Skills (comma separated)</Label>
+        <Input
+          id="skills"
+          value={skillsInput}
+          onChange={(e) => setSkillsInput(e.target.value)}
+          placeholder="React, TypeScript, Product Design"
+        />
+        <p className="text-xs text-[#777777]">Used for search in the Explore directory.</p>
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">
