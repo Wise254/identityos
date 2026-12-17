@@ -26,6 +26,7 @@ const navItems = [
   { name: "Portfolio", href: "/dashboard/portfolio", icon: Briefcase },
   { name: "Digital Cards", href: "/dashboard/cards", icon: CreditCard },
   { name: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },
+  { name: "Domains", href: "/dashboard/domains", icon: Globe },
 ];
 
 type Identity = {
