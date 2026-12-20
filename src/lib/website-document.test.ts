@@ -41,7 +41,7 @@ describe("normalizeDocument", () => {
     const doc = {
       version: 1,
       sections: [
-        { id: "a", type: "hero" as const, order: 0, content: {}, styles: {} } as any,
+        { id: "a", type: "hero" as const, order: 0, content: {}, styles: {} },
       ],
     };
     const result = normalizeDocument(doc);

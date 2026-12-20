@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { addDomain, deleteDomain } from "@/app/actions/domains";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,7 +46,6 @@ export function DomainsManager({
     setLoading(true);
     setMessage(null);
 
-    // Normalize the domain — remove protocol, trailing slashes
     const cleanDomain = newDomain
       .toLowerCase()
       .replace(/^https?:\/\//, "")
@@ -58,29 +58,13 @@ export function DomainsManager({
       return;
     }
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      setMessage({ type: "error", text: "You must be logged in." });
-      setLoading(false);
-      return;
-    }
-
-    // Generate a verification token
-    const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-
-    const { error } = await supabase.from("domains").insert({
-      user_id: user.id,
-      identity_id: selectedIdentity || null,
+    const result = await addDomain({
       domain: cleanDomain,
-      verification_token: token,
+      identityId: selectedIdentity || null,
     });
 
-    if (error) {
-      if (error.code === "23505") {
-        setMessage({ type: "error", text: "This domain has already been added." });
-      } else {
-        setMessage({ type: "error", text: error.message });
-      }
+    if (!result.success) {
+      setMessage({ type: "error", text: result.error });
     } else {
       setNewDomain("");
       router.refresh();
@@ -113,9 +97,9 @@ export function DomainsManager({
   const handleDelete = async (domainId: string) => {
     if (!confirm("Remove this domain? Your identity will still be accessible at identityos.com/[username].")) return;
 
-    const { error } = await supabase.from("domains").delete().eq("id", domainId);
-    if (error) {
-      setMessage({ type: "error", text: error.message });
+    const result = await deleteDomain(domainId);
+    if (!result.success) {
+      setMessage({ type: "error", text: result.error });
     } else {
       router.refresh();
     }

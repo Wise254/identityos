@@ -33,6 +33,7 @@ type Identity = {
   id: string;
   full_name: string | null;
   username: string;
+  profile_image_url?: string | null;
 };
 
 export function DashboardSidebar() {
@@ -49,7 +50,7 @@ export function DashboardSidebar() {
 
       const { data } = await supabase
         .from("identities")
-        .select("id, full_name, username")
+        .select("id, full_name, username, profile_image_url")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
@@ -91,8 +92,16 @@ export function DashboardSidebar() {
               className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-[#F8F8F6] hover:bg-[#F0ECFF] transition-colors text-left"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-full bg-[#7657F6] text-white text-xs font-semibold flex items-center justify-center shrink-0">
-                  {(activeIdentity?.full_name || identities[0]?.full_name)?.charAt(0) || "?"}
+              <div className="w-7 h-7 rounded-full bg-[#7657F6] text-white text-xs font-semibold flex items-center justify-center shrink-0 overflow-hidden">
+                  {(activeIdentity?.profile_image_url || identities[0]?.profile_image_url) ? (
+                    <img
+                      src={(activeIdentity?.profile_image_url || identities[0]?.profile_image_url) as string}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    (activeIdentity?.full_name || identities[0]?.full_name)?.charAt(0) || "?"
+                  )}
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#171717] truncate">

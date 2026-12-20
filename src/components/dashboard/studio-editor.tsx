@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { saveStudio } from "@/app/actions/studio";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { normalizeDocument, WebsiteDocument, SectionType } from "@/lib/website-document";
@@ -47,7 +47,6 @@ export function StudioEditor({ identity }: { identity: StudioIdentity }) {
   const [previewKey, setPreviewKey] = useState(0);
   const [selectedSection, setSelectedSection] = useState<SectionType | null>(null);
 
-  const supabase = createClient();
 
   const toggleSectionVisibility = (type: SectionType) => {
     setWebsiteDocument((doc) => ({
@@ -90,21 +89,18 @@ export function StudioEditor({ identity }: { identity: StudioIdentity }) {
 
   const handleSave = async () => {
     setIsSaving(true);
-    const { error } = await supabase
-      .from("identities")
-      .update({
-        theme_config: { accentColor, layout, font, radius, bgStyle },
-        website_document: websiteDocument,
-        template_id: templateId,
-      })
-      .eq("id", identity.id);
+    const result = await saveStudio({
+      id: identity.id,
+      template_id: templateId,
+      theme_config: { accentColor, layout, font, radius, bgStyle },
+      website_document: websiteDocument,
+    });
 
     setIsSaving(false);
 
-    if (error) {
-      alert("Error saving: " + error.message);
+    if (!result.success) {
+      alert("Error saving: " + result.error);
     } else {
-      // Refresh the iframe to reflect the saved changes
       setPreviewKey((k) => k + 1);
     }
   };

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { updateProject, deleteProject } from "@/app/actions/portfolio";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,27 +38,24 @@ export function PortfolioEditForm({
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const router = useRouter();
-  const supabase = createClient();
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setMessage(null);
 
-    const { error } = await supabase
-      .from("portfolio_projects")
-      .update({
-        title,
-        category,
-        short_description: shortDescription,
-        detailed_description: detailedDescription,
-        is_published: isPublished,
-        identity_id: identityId,
-      })
-      .eq("id", project.id);
+    const result = await updateProject({
+      id: project.id,
+      title,
+      category: category || null,
+      short_description: shortDescription || null,
+      detailed_description: detailedDescription || null,
+      is_published: isPublished,
+      identity_id: identityId,
+    });
 
-    if (error) {
-      setMessage({ type: "error", text: error.message });
+    if (!result.success) {
+      setMessage({ type: "error", text: result.error });
     } else {
       setMessage({ type: "success", text: "Project saved successfully." });
       router.refresh();
@@ -70,10 +67,10 @@ export function PortfolioEditForm({
     if (!confirm("Delete this project? This cannot be undone.")) return;
 
     setLoading(true);
-    const { error } = await supabase.from("portfolio_projects").delete().eq("id", project.id);
+    const result = await deleteProject(project.id);
 
-    if (error) {
-      setMessage({ type: "error", text: error.message });
+    if (!result.success) {
+      setMessage({ type: "error", text: result.error });
       setLoading(false);
     } else {
       router.push("/dashboard/portfolio");

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createIdentity } from "@/app/actions/identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,36 +16,22 @@ export default function NewIdentityPage() {
   const [loading, setLoading] = useState(false);
   
   const router = useRouter();
-  const supabase = createClient();
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      setError("You must be logged in.");
-      setLoading(false);
-      return;
-    }
+    const cleanUsername = username.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
 
-    const cleanUsername = username.toLowerCase().replace(/\s+/g, '-');
-
-    const { error } = await supabase.from("identities").insert({
-      user_id: user.id,
+    const result = await createIdentity({
       username: cleanUsername,
       full_name: fullName,
-      professional_title: title,
+      professional_title: title || undefined,
     });
 
-    if (error) {
-      // If the error is about a duplicate username
-      if (error.code === "23505") {
-        setError("This username is already taken. Please try another one.");
-      } else {
-        setError(error.message);
-      }
+    if (!result.success) {
+      setError(result.error);
       setLoading(false);
     } else {
       router.push("/dashboard/identities");

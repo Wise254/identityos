@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UploadCloud } from "lucide-react";
+import { validateImageFile, generateStoragePath } from "@/lib/storage";
 
 export default function NewProjectPage() {
   type Identity = { id: string; full_name: string };
@@ -57,9 +58,21 @@ export default function NewProjectPage() {
 
     // 1. Upload image if selected
     if (file) {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
-      const filePath = `${selectedIdentity}/${fileName}`;
+      const validation = validateImageFile(file);
+      if (!validation.valid) {
+        setError(validation.error);
+        setLoading(false);
+        return;
+      }
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        setError("You must be logged in.");
+        setLoading(false);
+        return;
+      }
+
+      const filePath = generateStoragePath(selectedIdentity, user.id, file.name);
 
       const { error: uploadError } = await supabase.storage
         .from("project-images")
@@ -74,7 +87,7 @@ export default function NewProjectPage() {
       const { data: { publicUrl } } = supabase.storage
         .from("project-images")
         .getPublicUrl(filePath);
-      
+
       imageUrl = publicUrl;
     }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { updateProfile } from "@/app/actions/profile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,20 +17,15 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const supabase = createClient();
-
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setMessage(null);
 
-    const { error } = await supabase
-      .from("profiles")
-      .update({ full_name: fullName })
-      .eq("id", profile?.id);
+    const result = await updateProfile({ full_name: fullName });
 
-    if (error) {
-      setMessage({ type: "error", text: error.message });
+    if (!result.success) {
+      setMessage({ type: "error", text: result.error });
     } else {
       setMessage({ type: "success", text: "Profile updated successfully." });
     }

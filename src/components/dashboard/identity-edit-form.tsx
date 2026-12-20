@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { updateIdentity } from "@/app/actions/identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { validateImageFile, generateStoragePath } from "@/lib/storage";
+import { createClient } from "@/lib/supabase/client";
 
 type Identity = {
   id: string;
@@ -16,6 +18,8 @@ type Identity = {
   is_published: boolean;
   discoverable?: boolean | null;
   skills?: string[] | null;
+  profile_image_url?: string | null;
+  cover_image_url?: string | null;
 };
 
 export function IdentityEditForm({ identity }: { identity: Identity }) {
@@ -26,13 +30,15 @@ export function IdentityEditForm({ identity }: { identity: Identity }) {
   const [isPublished, setIsPublished] = useState(identity.is_published);
   const [discoverable, setDiscoverable] = useState(identity.discoverable ?? false);
   const [skillsInput, setSkillsInput] = useState((identity.skills || []).join(", "));
+  const [profileImageUrl, setProfileImageUrl] = useState(identity.profile_image_url || "");
+  const [coverImageUrl, setCoverImageUrl] = useState(identity.cover_image_url || "");
+  const [uploadingProfile, setUploadingProfile] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
   
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error", text: string } | null>(null);
   
   const router = useRouter();
-  const supabase = createClient();
-
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -43,26 +49,100 @@ export function IdentityEditForm({ identity }: { identity: Identity }) {
       .map((s) => s.trim())
       .filter((s) => s.length > 0);
 
-    const { error } = await supabase
-      .from("identities")
-      .update({
+      const result = await updateIdentity({
+        id: identity.id,
         full_name: fullName,
-        professional_title: title,
-        bio: bio,
-        location: location,
+        professional_title: title || null,
+        bio: bio || null,
+        location: location || null,
         is_published: isPublished,
         discoverable,
         skills: skillsArray,
-      })
-      .eq("id", identity.id);
+        profile_image_url: profileImageUrl || null,
+        cover_image_url: coverImageUrl || null,
+      });
 
-    if (error) {
-      setMessage({ type: "error", text: error.message });
+    if (!result.success) {
+      setMessage({ type: "error", text: result.error });
     } else {
       setMessage({ type: "success", text: "Identity saved successfully!" });
-      router.refresh(); // Refresh server data
+      router.refresh();
     }
     setLoading(false);
+  };
+
+  const handleProfileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      setMessage({ type: "error", text: validation.error });
+      return;
+    }
+
+    setUploadingProfile(true);
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      setUploadingProfile(false);
+      return;
+    }
+
+    const path = generateStoragePath("profiles", user.id, file.name);
+    const { error: uploadError } = await supabase.storage
+      .from("profile-images")
+      .upload(path, file, { upsert: true });
+
+    if (uploadError) {
+      setMessage({ type: "error", text: "Upload failed: " + uploadError.message });
+      setUploadingProfile(false);
+      return;
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from("profile-images")
+      .getPublicUrl(path);
+
+    setProfileImageUrl(publicUrl);
+    setUploadingProfile(false);
+  };
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      setMessage({ type: "error", text: validation.error });
+      return;
+    }
+
+    setUploadingCover(true);
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      setUploadingCover(false);
+      return;
+    }
+
+    const path = generateStoragePath("covers", user.id, file.name);
+    const { error: uploadError } = await supabase.storage
+      .from("cover-images")
+      .upload(path, file, { upsert: true });
+
+    if (uploadError) {
+      setMessage({ type: "error", text: "Upload failed: " + uploadError.message });
+      setUploadingCover(false);
+      return;
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from("cover-images")
+      .getPublicUrl(path);
+
+    setCoverImageUrl(publicUrl);
+    setUploadingCover(false);
   };
 
   return (
@@ -153,6 +233,56 @@ export function IdentityEditForm({ identity }: { identity: Identity }) {
           placeholder="React, TypeScript, Product Design"
         />
         <p className="text-xs text-[#777777]">Used for search in the Explore directory.</p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="space-y-2">
+          <Label>Profile Image</Label>
+          <div className="flex items-center gap-4">
+            {profileImageUrl ? (
+              <img src={profileImageUrl} alt="Profile" className="w-16 h-16 rounded-full object-cover border border-[#EAEAEA]" />
+            ) : (
+              <div className="w-16 h-16 rounded-full bg-[#F0ECFF] flex items-center justify-center text-[#7657F6] font-bold">
+                {fullName?.charAt(0) || "?"}
+              </div>
+            )}
+            <label className="cursor-pointer">
+              <span className="text-sm font-medium text-[#7657F6] hover:underline">
+                {uploadingProfile ? "Uploading..." : "Upload image"}
+              </span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleProfileUpload}
+                disabled={uploadingProfile}
+                className="hidden"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label>Cover Image</Label>
+          <div className="flex items-center gap-4">
+            {coverImageUrl ? (
+              <img src={coverImageUrl} alt="Cover" className="w-24 h-16 rounded-lg object-cover border border-[#EAEAEA]" />
+            ) : (
+              <div className="w-24 h-16 rounded-lg bg-[#F8F8F6] border border-[#EAEAEA]" />
+            )}
+            <label className="cursor-pointer">
+              <span className="text-sm font-medium text-[#7657F6] hover:underline">
+                {uploadingCover ? "Uploading..." : "Upload cover"}
+              </span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleCoverUpload}
+                disabled={uploadingCover}
+                className="hidden"
+              />
+            </label>
+          </div>
+        </div>
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t border-[#EAEAEA]">

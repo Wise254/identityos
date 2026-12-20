@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { createCard } from "@/app/actions/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,39 +20,26 @@ export default function NewCardPage() {
   const [error, setError] = useState<string | null>(null);
 
   const router = useRouter();
-  const supabase = createClient();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      setError("You must be logged in.");
-      setLoading(false);
-      return;
-    }
+    const cleanSlug = slug.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
 
-    const cleanSlug = slug.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-
-    const { error: insertError } = await supabase.from("business_cards").insert({
-      user_id: user.id,
-      name,
-      title,
-      company,
-      email,
-      phone,
-      website,
+    const result = await createCard({
       slug: cleanSlug,
+      name,
+      title: title || undefined,
+      company: company || undefined,
+      email: email || "",
+      phone: phone || undefined,
+      website: website || undefined,
     });
 
-    if (insertError) {
-      if (insertError.code === "23505") {
-        setError("This URL is already taken. Try another one.");
-      } else {
-        setError(insertError.message);
-      }
+    if (!result.success) {
+      setError(result.error);
       setLoading(false);
     } else {
       router.push("/dashboard/cards");

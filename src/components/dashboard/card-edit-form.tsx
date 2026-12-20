@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { updateCard, duplicateCard, deleteCard } from "@/app/actions/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,20 +29,24 @@ export function CardEditForm({ card }: { card: Card }) {
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const router = useRouter();
-  const supabase = createClient();
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setMessage(null);
 
-    const { error } = await supabase
-      .from("business_cards")
-      .update({ name, title, company, email, phone, website })
-      .eq("id", card.id);
+    const result = await updateCard({
+      id: card.id,
+      name,
+      title: title || null,
+      company: company || null,
+      email: email || null,
+      phone: phone || null,
+      website: website || null,
+    });
 
-    if (error) {
-      setMessage({ type: "error", text: error.message });
+    if (!result.success) {
+      setMessage({ type: "error", text: result.error });
     } else {
       setMessage({ type: "success", text: "Card saved successfully." });
       router.refresh();
@@ -52,27 +56,10 @@ export function CardEditForm({ card }: { card: Card }) {
 
   const handleDuplicate = async () => {
     setLoading(true);
-    const newSlug = `${card.slug}-copy-${Math.random().toString(36).substring(2, 6)}`;
+    const result = await duplicateCard(card.id);
 
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) {
-      setLoading(false);
-      return;
-    }
-
-    const { error } = await supabase.from("business_cards").insert({
-      user_id: user.id,
-      slug: newSlug,
-      name: card.name,
-      title: card.title,
-      company: card.company,
-      email: card.email,
-      phone: card.phone,
-      website: card.website,
-    });
-
-    if (error) {
-      setMessage({ type: "error", text: error.message });
+    if (!result.success) {
+      setMessage({ type: "error", text: result.error });
       setLoading(false);
     } else {
       router.push("/dashboard/cards");
@@ -83,9 +70,9 @@ export function CardEditForm({ card }: { card: Card }) {
   const handleDelete = async () => {
     if (!confirm("Delete this card? This cannot be undone.")) return;
     setLoading(true);
-    const { error } = await supabase.from("business_cards").delete().eq("id", card.id);
-    if (error) {
-      setMessage({ type: "error", text: error.message });
+    const result = await deleteCard(card.id);
+    if (!result.success) {
+      setMessage({ type: "error", text: result.error });
       setLoading(false);
     } else {
       router.push("/dashboard/cards");

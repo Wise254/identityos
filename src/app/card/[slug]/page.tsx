@@ -17,6 +17,8 @@ export default async function PublicCardPage({
     .from("business_cards")
     .select("*")
     .eq("slug", slug)
+    .eq("is_published", true)
+    .eq("visibility", "public")
     .single();
 
   if (!card) {

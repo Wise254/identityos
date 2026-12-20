@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 import { headers } from "next/headers";
+import crypto from "crypto";
 
 const contactSchema = z.object({
   identityId: z.string().uuid("Invalid identity"),
@@ -40,50 +41,42 @@ export async function submitContact(data: {
     const parsed = contactSchema.safeParse(data);
     if (!parsed.success) {
       const errors = parsed.error.issues.map((e) => e.message).join(" • ");
-      return {
-        success: false,
-        error: errors || "Invalid input",
-      };
+      return { success: false, error: errors || "Invalid input" };
     }
 
-    // 2. Extract IP and user agent from headers
+    // 2. Extract IP and user agent
     const headersList = await headers();
     const userAgent = headersList.get("user-agent") || "";
     const forwarded = headersList.get("x-forwarded-for");
     const ip = forwarded ? forwarded.split(",")[0].trim() : "unknown";
 
-    // 2a. Basic bot heuristic
+    // 2a. Bot heuristic
     if (/bot|crawler|spider/i.test(userAgent)) {
       return { success: false, error: "Request rejected" };
     }
 
-    // 2b. Hash the IP for privacy
-    const ipHashBuffer = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(ip)
-    );
-    const ipHash = Array.from(new Uint8Array(ipHashBuffer))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
+    // 2b. Hash the IP (privacy)
+    const ipHash = crypto.createHash("sha256").update(ip).digest("hex");
 
     const supabase = await createClient();
 
-    // 2c. Clean up old rate-limit records (best-effort)
-    try {
-      await supabase.rpc("cleanup_old_rate_limits");
-    } catch {
-      // Ignore — the cleanup function may not exist on all environments
+    // 2c. ATOMIC rate limit check + insert
+    //     Single DB function call — race-resistant
+    const { data: allowed, error: rateError } = await supabase.rpc(
+      "check_contact_rate_limit",
+      {
+        p_ip_hash: ipHash,
+        p_max_requests: 3,
+        p_window_minutes: 10,
+      }
+    );
+
+    if (rateError) {
+      console.error("Rate limit check error:", rateError);
+      return { success: false, error: "Could not process your request. Please try again." };
     }
 
-    // 2d. Count recent submissions from this IP
-    const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-    const { count: recentCount } = await supabase
-      .from("contact_rate_limits")
-      .select("*", { count: "exact", head: true })
-      .eq("ip_hash", ipHash)
-      .gte("created_at", tenMinutesAgo);
-
-    if ((recentCount || 0) >= 3) {
+    if (!allowed) {
       return {
         success: false,
         error: "Too many messages sent recently. Please wait a few minutes and try again.",
@@ -104,11 +97,6 @@ export async function submitContact(data: {
       console.error("Contact insert error:", insertError);
       return { success: false, error: "Could not save your message. Please try again." };
     }
-
-    // 4. Record this submission for rate limiting
-    await supabase.from("contact_rate_limits").insert({
-      ip_hash: ipHash,
-    });
 
     return { success: true };
   } catch (err) {

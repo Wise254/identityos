@@ -55,8 +55,16 @@ export default async function IdentitiesPage() {
                 }} 
               />
                   <div className="p-6 pt-0 relative flex-1 flex flex-col">
-                    <div className="w-16 h-16 bg-white rounded-full border-4 border-white shadow-sm -mt-8 mb-4 flex items-center justify-center text-2xl font-semibold text-[#7657F6] bg-[#F0ECFF]">
-                      {identity.full_name?.charAt(0) || "?"}
+                  <div className="w-16 h-16 rounded-full border-4 border-white shadow-sm -mt-8 mb-4 flex items-center justify-center text-2xl font-semibold text-[#7657F6] bg-[#F0ECFF] overflow-hidden">
+                      {identity.profile_image_url ? (
+                        <img
+                          src={identity.profile_image_url}
+                          alt={identity.full_name || "Profile"}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        identity.full_name?.charAt(0) || "?"
+                      )}
                     </div>
                     <h3 className="text-lg font-semibold text-[#171717]">{identity.full_name || "Unnamed"}</h3>
                     <p className="text-sm text-[#777777] mb-4 flex-1">{identity.professional_title || "No title"}</p>
