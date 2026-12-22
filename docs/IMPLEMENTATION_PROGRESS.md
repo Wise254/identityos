@@ -62,16 +62,28 @@
 - Storage rejects non-image files
 - Migrations reproducible from scratch
 
-## Phase 2 — Authentication & Identity Management
-- [ ] Email verification flow
-- [ ] Verification callback page
-- [ ] Onboarding progress persistence
-- [ ] Duplicate identity action
-- [ ] Archive identity action
-- [ ] Username conflict check in edit form
-- [ ] Child visibility inheritance (project visibility respects identity visibility)
+## Phase 2 — Authentication & Identity Management ✅ COMPLETE
 
----
+- [x] Email verification flow (enforced when Supabase "Confirm email" is ON)
+- [x] Verification callback page (`/auth/verify`, `/verify-email`, `/signup/check-email`)
+- [x] Onboarding progress persistence (JSONB `onboarding_state` column, debounced save, resume on reload)
+- [x] Duplicate identity action (with unique username suffix, saved as draft)
+- [x] Archive / Restore identity action (with Active / Archived tabs)
+- [x] Username conflict check in edit form (reserved names + uniqueness via RLS)
+- [x] Visibility selector in identity edit form (public / unlisted / private)
+- [x] Child visibility inheritance (portfolio_projects + business_cards inherit parent visibility in RLS)
+- [x] Publish toggle + visibility selector in card edit form
+- [x] Publish toggle + visibility selector in project edit form
+- [x] Owner draft preview (yellow banner when viewing unpublished identity)
+
+**Phase 2 verified:**
+- `npx tsc --noEmit` → clean
+- `npm run lint` → 0 errors
+- Email verification works with confirmation ON and OFF
+- Onboarding resumes at last saved step
+- Duplicate / Archive / Restore all work
+- Anonymous visitor gets 404 on unpublished identity; owner sees draft banner
+- Card and project visibility toggles respect publish state
 
 ## Phase 3 — Website Studio
 - [ ] Drag-and-drop section reordering
