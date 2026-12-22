@@ -11,6 +11,7 @@ const updateProjectSchema = z.object({
   short_description: z.string().max(500).nullable(),
   detailed_description: z.string().max(20000).nullable(),
   is_published: z.boolean(),
+  visibility: z.enum(["public", "unlisted", "private"]),
   identity_id: z.string().uuid(),
 });
 
@@ -61,6 +62,7 @@ export async function updateProject(input: unknown) {
         short_description: parsed.data.short_description,
         detailed_description: parsed.data.detailed_description,
         is_published: parsed.data.is_published,
+        visibility: parsed.data.visibility,
         identity_id: parsed.data.identity_id,
       })
       .eq("id", parsed.data.id);

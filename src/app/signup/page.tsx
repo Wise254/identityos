@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ export default function SignupPage() {
   const [fullName, setFullName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
   const supabase = createClient();
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -21,14 +23,14 @@ export default function SignupPage() {
     setError(null);
 
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           data: {
             full_name: fullName,
           },
-          emailRedirectTo: `${window.location.origin}/dashboard`,
+          emailRedirectTo: `${window.location.origin}/auth/verify`,
         },
       });
 
@@ -36,8 +38,14 @@ export default function SignupPage() {
         throw error;
       }
 
-      window.location.href = "/onboarding";
-      
+      // If Supabase returns a session immediately, email confirmation is OFF.
+      // If no session, email confirmation is ON — user must verify first.
+      if (data.session) {
+        router.push("/onboarding");
+        router.refresh();
+      } else {
+        router.push("/signup/check-email");
+      }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "An error occurred during signup";
       setError(message);

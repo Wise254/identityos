@@ -17,6 +17,7 @@ type Project = {
   detailed_description: string | null;
   featured_image_url: string | null;
   is_published: boolean;
+  visibility?: string | null;
 };
 
 type Identity = { id: string; full_name: string | null };
@@ -33,6 +34,7 @@ export function PortfolioEditForm({
   const [shortDescription, setShortDescription] = useState(project.short_description || "");
   const [detailedDescription, setDetailedDescription] = useState(project.detailed_description || "");
   const [isPublished, setIsPublished] = useState(project.is_published);
+  const [visibility, setVisibility] = useState(project.visibility || "public");
   const [identityId, setIdentityId] = useState(project.identity_id);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -51,6 +53,7 @@ export function PortfolioEditForm({
       short_description: shortDescription || null,
       detailed_description: detailedDescription || null,
       is_published: isPublished,
+      visibility,
       identity_id: identityId,
     });
 
@@ -88,7 +91,7 @@ export function PortfolioEditForm({
         </div>
       )}
 
-      <div className="flex items-center justify-between bg-[#F8F8F6] p-4 rounded-xl border border-[#EAEAEA]">
+<div className="flex items-center justify-between bg-[#F8F8F6] p-4 rounded-xl border border-[#EAEAEA]">
         <div>
           <Label className="text-base font-medium">Published</Label>
           <p className="text-sm text-[#777777]">Show this project on your public profile.</p>
@@ -106,6 +109,20 @@ export function PortfolioEditForm({
             }`}
           />
         </button>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="visibility">Visibility</Label>
+        <select
+          id="visibility"
+          value={visibility}
+          onChange={(e) => setVisibility(e.target.value)}
+          className="w-full h-10 rounded-md border border-[#EAEAEA] bg-[#F8F8F6] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#7657F6]"
+        >
+          <option value="public">Public — visible to everyone</option>
+          <option value="unlisted">Unlisted — accessible by link only</option>
+          <option value="private">Private — only visible to you</option>
+        </select>
       </div>
 
       <div className="space-y-2">

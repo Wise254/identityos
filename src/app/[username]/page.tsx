@@ -17,7 +17,7 @@ export default async function PublicIdentityPage({
 }) {
   const { username } = await params;
 
-  const reserved = ["login", "signup", "dashboard", "api", "_next", "onboarding"];
+  const reserved = ["login", "signup", "dashboard", "api", "_next", "onboarding", "auth", "verify-email", "forgot-password", "reset-password", "admin", "explore", "features", "templates", "pricing", "about", "blog", "contact", "card"];
   if (reserved.includes(username)) {
     notFound();
   }

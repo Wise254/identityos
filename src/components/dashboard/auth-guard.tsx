@@ -11,6 +11,14 @@ export async function AuthGuard() {
     redirect("/login");
   }
 
+  // Check email verification
+  // If Supabase's "Confirm email" is ON, unverified users will have
+  // email_confirmed_at = null. We enforce that here.
+  // If Supabase's "Confirm email" is OFF, email is auto-confirmed at signup.
+  if (!user.email_confirmed_at) {
+    redirect("/verify-email");
+  }
+
   // Check if onboarding is complete
   const { data: profile } = await supabase
     .from("profiles")

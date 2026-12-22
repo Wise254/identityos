@@ -16,6 +16,8 @@ type Card = {
   email: string | null;
   phone: string | null;
   website: string | null;
+  is_published?: boolean | null;
+  visibility?: string | null;
 };
 
 export function CardEditForm({ card }: { card: Card }) {
@@ -25,6 +27,8 @@ export function CardEditForm({ card }: { card: Card }) {
   const [email, setEmail] = useState(card.email || "");
   const [phone, setPhone] = useState(card.phone || "");
   const [website, setWebsite] = useState(card.website || "");
+  const [isPublished, setIsPublished] = useState(card.is_published ?? true);
+  const [visibility, setVisibility] = useState(card.visibility || "public");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -43,6 +47,8 @@ export function CardEditForm({ card }: { card: Card }) {
       email: email || null,
       phone: phone || null,
       website: website || null,
+      is_published: isPublished,
+      visibility,
     });
 
     if (!result.success) {
@@ -89,6 +95,40 @@ export function CardEditForm({ card }: { card: Card }) {
           {message.text}
         </div>
       )}
+
+      <div className="flex items-center justify-between bg-[#F8F8F6] p-4 rounded-xl border border-[#EAEAEA]">
+        <div>
+          <Label className="text-base font-medium">Published</Label>
+          <p className="text-sm text-[#777777]">Make this card publicly accessible.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsPublished(!isPublished)}
+          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+            isPublished ? "bg-[#16865B]" : "bg-gray-300"
+          }`}
+        >
+          <span
+            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+              isPublished ? "translate-x-6" : "translate-x-1"
+            }`}
+          />
+        </button>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="visibility">Visibility</Label>
+        <select
+          id="visibility"
+          value={visibility}
+          onChange={(e) => setVisibility(e.target.value)}
+          className="w-full h-10 rounded-md border border-[#EAEAEA] bg-[#F8F8F6] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#7657F6]"
+        >
+          <option value="public">Public — anyone can view</option>
+          <option value="unlisted">Unlisted — direct link only</option>
+          <option value="private">Private — only you can see</option>
+        </select>
+      </div>
 
       <div className="space-y-2">
         <Label>Card URL</Label>

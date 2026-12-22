@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { updateIdentity } from "@/app/actions/identity";
+import { updateIdentity, updateIdentitySlugAndVisibility } from "@/app/actions/identity";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +20,8 @@ type Identity = {
   skills?: string[] | null;
   profile_image_url?: string | null;
   cover_image_url?: string | null;
+  username?: string;
+  visibility?: string;
 };
 
 export function IdentityEditForm({ identity }: { identity: Identity }) {
@@ -32,6 +34,8 @@ export function IdentityEditForm({ identity }: { identity: Identity }) {
   const [skillsInput, setSkillsInput] = useState((identity.skills || []).join(", "));
   const [profileImageUrl, setProfileImageUrl] = useState(identity.profile_image_url || "");
   const [coverImageUrl, setCoverImageUrl] = useState(identity.cover_image_url || "");
+  const [username, setUsername] = useState(identity.username || "");
+  const [visibility, setVisibility] = useState(identity.visibility || "public");
   const [uploadingProfile, setUploadingProfile] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   
@@ -49,25 +53,41 @@ export function IdentityEditForm({ identity }: { identity: Identity }) {
       .map((s) => s.trim())
       .filter((s) => s.length > 0);
 
-      const result = await updateIdentity({
-        id: identity.id,
-        full_name: fullName,
-        professional_title: title || null,
-        bio: bio || null,
-        location: location || null,
-        is_published: isPublished,
-        discoverable,
-        skills: skillsArray,
-        profile_image_url: profileImageUrl || null,
-        cover_image_url: coverImageUrl || null,
-      });
+    // 1. Save the main fields
+    const result = await updateIdentity({
+      id: identity.id,
+      full_name: fullName,
+      professional_title: title || null,
+      bio: bio || null,
+      location: location || null,
+      is_published: isPublished,
+      discoverable,
+      skills: skillsArray,
+      profile_image_url: profileImageUrl || null,
+      cover_image_url: coverImageUrl || null,
+    });
 
     if (!result.success) {
       setMessage({ type: "error", text: result.error });
-    } else {
-      setMessage({ type: "success", text: "Identity saved successfully!" });
-      router.refresh();
+      setLoading(false);
+      return;
     }
+
+    // 2. Save username + visibility (with unique check)
+    const slugResult = await updateIdentitySlugAndVisibility({
+      id: identity.id,
+      username: username.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""),
+      visibility,
+    });
+
+    if (!slugResult.success) {
+      setMessage({ type: "error", text: slugResult.error });
+      setLoading(false);
+      return;
+    }
+
+    setMessage({ type: "success", text: "Identity saved successfully!" });
+    router.refresh();
     setLoading(false);
   };
 
@@ -222,6 +242,34 @@ export function IdentityEditForm({ identity }: { identity: Identity }) {
       <div className="space-y-2">
         <Label htmlFor="location">Location</Label>
         <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Nairobi, Kenya" />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="username">Username (public URL)</Label>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-[#777777] whitespace-nowrap">identityos.com/</span>
+          <Input
+            id="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="janedoe"
+          />
+        </div>
+        <p className="text-xs text-[#777777]">Changing the username will break existing links.</p>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="visibility">Visibility</Label>
+        <select
+          id="visibility"
+          value={visibility}
+          onChange={(e) => setVisibility(e.target.value)}
+          className="w-full h-10 rounded-md border border-[#EAEAEA] bg-[#F8F8F6] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#7657F6]"
+        >
+          <option value="public">Public — visible to everyone, eligible for discovery</option>
+          <option value="unlisted">Unlisted — accessible by link, not in discovery or search</option>
+          <option value="private">Private — only visible to you</option>
+        </select>
       </div>
 
       <div className="space-y-2">
