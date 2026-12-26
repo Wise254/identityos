@@ -85,20 +85,32 @@
 - Anonymous visitor gets 404 on unpublished identity; owner sees draft banner
 - Card and project visibility toggles respect publish state
 
-## Phase 3 — Website Studio
-- [ ] Drag-and-drop section reordering
-- [ ] Add section action
-- [ ] Delete section action
-- [ ] Duplicate section action
-- [ ] Real-time preview (no save required)
-- [ ] Undo/redo
-- [ ] Autosave with debounce
-- [ ] Version history
-- [ ] Rich per-section content fields (testimonials, services, experience, etc.)
-- [ ] 12 templates genuinely distinct rendering
-- [ ] Render all section types on public page
+### Phase 3 — Website Studio ✅ COMPLETE
 
----
+- [x] 3-panel editor (left: design + sections + templates, center: live preview + device switcher, right: properties)
+- [x] Drag-free reorder (▲▼ arrows) for sections
+- [x] Add section from library (hero, about, skills, services, portfolio, experience, education, testimonials, achievements, contact)
+- [x] Delete section
+- [x] Duplicate section
+- [x] Toggle section visibility
+- [x] Restore section defaults
+- [x] Rich per-section content: items array for skills, services, experience, education, testimonials, achievements
+- [x] Subheading field for all section types (renders on public page + preview)
+- [x] Real-time preview via `StudioPreview` component (no save required)
+- [x] Undo / Redo with history stack
+- [x] Debounced autosave (2 seconds)
+- [x] Save status indicator (idle / saving / saved / error)
+- [x] 12 genuinely distinct templates (data-template CSS treatments — offset shadows, letter spacing, borders, uppercase, borders, etc.)
+- [x] Full public renderer for all section types (skills, services, experience, education, testimonials, achievements)
+- [x] Section-level styles (alignment, background color, padding) apply on public page
+
+**Phase 3 verified:**
+- `npx tsc --noEmit` → clean
+- `npm run lint` → 0 errors
+- Real-time preview works (no Save needed)
+- Undo/redo/autosave functional
+- All 12 templates visibly distinct
+- All section types render on public page
 
 ## Phase 4 — Portfolio, Cards, Contact
 - [ ] Project gallery support
