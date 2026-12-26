@@ -42,7 +42,7 @@ export default async function IdentitiesPage({
 
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-[#EAEAEA]">
-        <a
+        <Link
           href="/dashboard/identities"
           className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
             !showArchived
@@ -51,8 +51,8 @@ export default async function IdentitiesPage({
           }`}
         >
           Active ({activeIdentities.length})
-        </a>
-        <a
+        </Link>
+        <Link
           href="/dashboard/identities?archived=1"
           className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
             showArchived
@@ -61,7 +61,7 @@ export default async function IdentitiesPage({
           }`}
         >
           Archived ({archivedIdentities.length})
-        </a>
+        </Link>
       </div>
 
       {(!showArchived && activeIdentities.length === 0) || (showArchived && archivedIdentities.length === 0) ? (

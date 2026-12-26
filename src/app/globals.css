@@ -151,3 +151,225 @@ html, body {
     @apply font-sans;
   }
 }
+
+/* ============================================
+   TEMPLATE-SPECIFIC VISUAL TREATMENTS
+   Each of the 12 templates gets unique styling
+   ============================================ */
+
+/* ─── 1. The Executive ─── */
+[data-template="the-executive"] .template-name {
+  font-family: var(--font-serif);
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+[data-template="the-executive"] .template-card {
+  border-top: 4px solid #171717;
+  box-shadow: 0 4px 20px -8px rgba(0, 0, 0, 0.15);
+}
+[data-template="the-executive"] .template-avatar {
+  border-radius: 4px;
+}
+[data-template="the-executive"] .template-divider {
+  background: linear-gradient(to right, #171717, transparent);
+  height: 2px;
+}
+
+/* ─── 2. The Minimalist ─── */
+[data-template="the-minimalist"] .template-name {
+  font-weight: 300;
+  letter-spacing: 0.05em;
+}
+[data-template="the-minimalist"] .template-card {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+[data-template="the-minimalist"] .template-section {
+  border-left: 2px solid #EAEAEA;
+  padding-left: 1.5rem;
+}
+[data-template="the-minimalist"] .template-divider {
+  display: none;
+}
+
+/* ─── 3. The Creative ─── */
+[data-template="the-creative"] .template-card {
+  box-shadow: 12px 12px 0 0 #7657F6;
+}
+[data-template="the-creative"] .template-avatar {
+  box-shadow: 6px 6px 0 0 #171717;
+}
+[data-template="the-creative"] .template-name {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+[data-template="the-creative"] .template-section {
+  border: 2px solid #F0ECFF;
+}
+
+/* ─── 4. The Developer ─── */
+[data-template="the-developer"] .template-card {
+  border-radius: 0;
+  border: 1px solid #171717;
+  box-shadow: 8px 8px 0 0 #16865B;
+}
+[data-template="the-developer"] .template-section {
+  border-left: 3px solid #16865B;
+}
+[data-template="the-developer"] .template-section h2 {
+  text-transform: none;
+  font-family: var(--font-serif);
+}
+[data-template="the-developer"] .template-name {
+  letter-spacing: -0.03em;
+}
+
+/* ─── 5. The Founder ─── */
+[data-template="the-founder"] .template-card {
+  border: 3px solid #171717;
+  box-shadow: 0 20px 40px -12px rgba(118, 87, 246, 0.4);
+}
+[data-template="the-founder"] .template-name {
+  font-size: 1.25em;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.05em;
+}
+[data-template="the-founder"] .template-avatar {
+  border-radius: 24px;
+}
+[data-template="the-founder"] .template-divider {
+  background: #7657F6;
+  height: 4px;
+}
+
+/* ─── 6. The Photographer ─── */
+[data-template="the-photographer"] .template-card {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+[data-template="the-photographer"] .template-section {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 2rem;
+  border: 1px solid rgba(217, 154, 53, 0.2);
+}
+[data-template="the-photographer"] .template-name {
+  font-weight: 200;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.9em;
+}
+[data-template="the-photographer"] .template-avatar {
+  border-radius: 0;
+}
+
+/* ─── 7. The Academic ─── */
+[data-template="the-academic"] .template-name {
+  font-style: italic;
+  font-weight: 400;
+}
+[data-template="the-academic"] .template-card {
+  border-left: 6px solid #171717;
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-template="the-academic"] .template-section h2 {
+  font-family: var(--font-serif);
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0;
+}
+[data-template="the-academic"] .template-avatar {
+  border-radius: 0;
+}
+
+/* ─── 8. The Consultant ─── */
+[data-template="the-consultant"] .template-name {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+[data-template="the-consultant"] .template-card {
+  box-shadow: 0 10px 30px -10px rgba(23, 23, 23, 0.12);
+}
+[data-template="the-consultant"] .template-section h2 {
+  background: #171717;
+  color: white;
+  padding: 0.4rem 0.8rem;
+  display: inline-block;
+  border-radius: 4px;
+  letter-spacing: 0.15em;
+}
+
+/* ─── 9. The Creator ─── */
+[data-template="the-creator"] .template-card {
+  border-radius: 32px;
+  border: 2px solid #D94B55;
+  box-shadow: 0 20px 40px -12px rgba(217, 75, 85, 0.3);
+}
+[data-template="the-creator"] .template-name {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+}
+[data-template="the-creator"] .template-avatar {
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+}
+
+/* ─── 10. The Editorial ─── */
+[data-template="the-editorial"] .template-name {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+[data-template="the-editorial"] .template-section {
+  column-count: 2;
+  column-gap: 2rem;
+}
+[data-template="the-editorial"] .template-section h2 {
+  column-span: all;
+}
+[data-template="the-editorial"] .template-avatar {
+  border-radius: 0;
+}
+
+/* ─── 11. The Modern Dark ─── */
+[data-template="the-modern-dark"] .template-card {
+  background: linear-gradient(135deg, #191A20, #101114);
+  border: 1px solid #333;
+}
+[data-template="the-modern-dark"] .template-name {
+  background: linear-gradient(to right, #7657F6, #A78BFA);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-template="the-modern-dark"] .template-section {
+  border: 1px solid #333;
+}
+
+/* ─── 12. The Luxury Portfolio ─── */
+[data-template="the-luxury-portfolio"] .template-card {
+  border: 1px solid #D99A35;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px #D99A35, 0 0 0 6px #F4F1EC, 0 0 0 7px #D99A35;
+  padding: 3rem;
+}
+[data-template="the-luxury-portfolio"] .template-name {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+[data-template="the-luxury-portfolio"] .template-avatar {
+  border-radius: 0;
+  border: 4px solid #D99A35;
+}
+[data-template="the-luxury-portfolio"] .template-divider {
+  background: linear-gradient(to right, transparent, #D99A35, transparent);
+  height: 1px;
+}
+[data-template="the-luxury-portfolio"] .template-section h2 {
+  letter-spacing: 0.3em;
+}

@@ -6,7 +6,7 @@ import { MapPin, Mail } from "lucide-react";
 import Link from "next/link";
 import { ContactForm } from "@/components/public/contact-form";
 import { isSectionVisible } from "@/lib/section-visibility";
-import { normalizeDocument } from "@/lib/website-document";
+import { normalizeDocument, SectionType } from "@/lib/website-document";
 
 export const dynamic = "force-dynamic";
 
@@ -17,19 +17,19 @@ export default async function PublicIdentityPage({
 }) {
   const { username } = await params;
 
-  const reserved = ["login", "signup", "dashboard", "api", "_next", "onboarding", "auth", "verify-email", "forgot-password", "reset-password", "admin", "explore", "features", "templates", "pricing", "about", "blog", "contact", "card"];
+  const reserved = [
+    "login", "signup", "dashboard", "api", "_next", "onboarding", "auth",
+    "verify-email", "forgot-password", "reset-password", "admin", "explore",
+    "features", "templates", "pricing", "about", "blog", "contact", "card",
+  ];
   if (reserved.includes(username)) {
     notFound();
   }
 
   const supabase = await createClient();
 
-  // Get current user (may be null for anonymous visitors)
-  const {
-    data: { user: currentUser },
-  } = await supabase.auth.getUser();
+  const { data: { user: currentUser } } = await supabase.auth.getUser();
 
-  // Fetch the identity (no published filter yet — owners can preview drafts)
   const { data: identity } = await supabase
     .from("identities")
     .select("*")
@@ -40,16 +40,14 @@ export default async function PublicIdentityPage({
     notFound();
   }
 
-  // Access rules
   const isOwner = currentUser?.id === identity.user_id;
-  const isPublishedPublic =
-    identity.is_published && identity.visibility === "public";
+  const isPublishedPublic = identity.is_published && identity.visibility === "public";
 
   if (!isPublishedPublic && !isOwner) {
     notFound();
   }
 
-  // Track analytics ONLY for real visitor views (not owner previews)
+  // Track analytics ONLY for real visitor views
   if (!isOwner) {
     const headersList = await headers();
     const userAgent = headersList.get("user-agent") || "";
@@ -71,7 +69,6 @@ export default async function PublicIdentityPage({
       });
   }
 
-  // Fetch projects
   const { data: projects } = await supabase
     .from("portfolio_projects")
     .select("*")
@@ -79,7 +76,6 @@ export default async function PublicIdentityPage({
     .eq("is_published", true)
     .order("created_at", { ascending: false });
 
-  // Theme config
   const theme = identity.theme_config || {
     accentColor: "#7657F6",
     layout: "classic",
@@ -99,26 +95,25 @@ export default async function PublicIdentityPage({
   const isPaper = theme.bgStyle === "paper";
   const fontClass = isSerif ? "font-serif" : isMono ? "font-mono" : "font-sans";
 
-  // Section visibility + content
   const showAbout = isSectionVisible(identity.website_document, "about");
   const showPortfolio = isSectionVisible(identity.website_document, "portfolio");
   const showContact = isSectionVisible(identity.website_document, "contact");
   const doc = normalizeDocument(identity.website_document);
-  const getHeading = (
-    type: "about" | "portfolio" | "contact",
-    fallback: string
-  ) => doc.sections.find((s) => s.type === type)?.content.heading || fallback;
 
-  const getSectionStyles = (type: "about" | "portfolio" | "contact") => {
+  const getHeading = (type: SectionType, fallback: string) =>
+    doc.sections.find((s) => s.type === type)?.content.heading || fallback;
+
+  const getSubheading = (type: SectionType) =>
+    doc.sections.find((s) => s.type === type)?.content.subheading || "";
+
+  const getSectionStyles = (type: SectionType) => {
     const s = doc.sections.find((sec) => sec.type === type);
     return s?.styles || {};
   };
 
-  const sectionStyle = (
-    type: "about" | "portfolio" | "contact"
-  ): React.CSSProperties => {
+  const sectionStyle = (type: SectionType): CSSProperties => {
     const styles = getSectionStyles(type);
-    const result: React.CSSProperties = {};
+    const result: CSSProperties = {};
     if (styles.backgroundColor && styles.backgroundColor !== "transparent") {
       result.backgroundColor = styles.backgroundColor;
     }
@@ -127,9 +122,7 @@ export default async function PublicIdentityPage({
     return result;
   };
 
-  const sectionAlignClass = (
-    type: "about" | "portfolio" | "contact"
-  ): string => {
+  const sectionAlignClass = (type: SectionType): string => {
     const styles = getSectionStyles(type);
     if (styles.alignment === "center") return "text-center mx-auto";
     if (styles.alignment === "right") return "text-right ml-auto";
@@ -138,6 +131,7 @@ export default async function PublicIdentityPage({
 
   return (
     <div
+      data-template={identity.template_id || "the-founder"}
       className={`min-h-screen ${fontClass} ${
         isDarkLayout
           ? "bg-[#0A0A0C] text-[#F8F8F6]"
@@ -150,7 +144,6 @@ export default async function PublicIdentityPage({
           : "bg-[#F8F8F6]"
       }`}
     >
-      {/* Preview banner (only when viewing as owner with unpublished) */}
       {isOwner && !identity.is_published && (
         <div className="bg-[#D99A35] text-white text-center text-sm py-2 font-medium relative z-50">
           You are viewing a draft — this page is not publicly visible.
@@ -160,31 +153,19 @@ export default async function PublicIdentityPage({
       {/* Cover Image / Header Background */}
       <div
         className={`relative overflow-hidden ${
-          isMinimal
-            ? "h-32"
-            : isEditorial
-            ? "h-80"
-            : isBold
-            ? "h-56"
-            : "h-72"
+          isMinimal ? "h-32" : isEditorial ? "h-80" : isBold ? "h-56" : "h-72"
         }`}
       >
         <div
           className={`absolute inset-0 ${
-            isDarkLayout
-              ? "bg-[#0A0A0C]"
-              : isDarkBg
-              ? "bg-[#191A20]"
-              : "bg-[#101114]"
+            isDarkLayout ? "bg-[#0A0A0C]" : isDarkBg ? "bg-[#191A20]" : "bg-[#101114]"
           }`}
         />
         {identity.cover_image_url && (
           <img
             src={identity.cover_image_url}
             alt="Cover"
-            className={`w-full h-full object-cover ${
-              isMinimal ? "opacity-20" : "opacity-40"
-            }`}
+            className={`w-full h-full object-cover ${isMinimal ? "opacity-20" : "opacity-40"}`}
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
@@ -203,17 +184,13 @@ export default async function PublicIdentityPage({
         }`}
       >
         <div
-          className={`${
-            isDarkLayout
-              ? "bg-[#191A20] text-[#F8F8F6]"
-              : isDarkBg
+          className={`template-card ${
+            isDarkLayout || isDarkBg
               ? "bg-[#191A20] text-[#F8F8F6]"
               : isEditorial
               ? "bg-[#FDFCF9]"
               : "bg-white"
-          } ${
-            isEditorial ? "p-10 sm:p-16" : "p-8 sm:p-12"
-          } ${
+          } ${isEditorial ? "p-10 sm:p-16" : "p-8 sm:p-12"} ${
             isEditorial || isDarkBg || isDarkLayout
               ? ""
               : isBold
@@ -222,7 +199,6 @@ export default async function PublicIdentityPage({
           }`}
           style={{ borderRadius: isEditorial ? "0px" : theme.radius || "12px" }}
         >
-          {/* Accent bar for bold layout */}
           {isBold && (
             <div
               className="h-1.5 w-24 mb-8 rounded-full"
@@ -243,7 +219,7 @@ export default async function PublicIdentityPage({
             }`}
           >
             <div
-              className={`w-32 h-32 sm:w-40 sm:h-40 border-[6px] border-white bg-[#F0ECFF] shadow-lg flex items-center justify-center text-6xl font-bold overflow-hidden shrink-0 ${
+              className={`template-avatar w-32 h-32 sm:w-40 sm:h-40 border-[6px] border-white bg-[#F0ECFF] shadow-lg flex items-center justify-center text-6xl font-bold overflow-hidden shrink-0 ${
                 isEditorial || isBold ? "rounded-none" : "rounded-full"
               }`}
               style={{ color: theme.accentColor }}
@@ -261,23 +237,9 @@ export default async function PublicIdentityPage({
 
             <div className="flex-1 pb-2">
             <h1
-                className={`font-bold ${
-                  isEditorial ? "font-serif" : ""
-                } ${
-                  isBold
-                    ? "tracking-tight"
-                    : isEditorial
-                    ? "tracking-tight"
-                    : "tracking-tight"
-                } ${
+                className={`template-name font-bold tracking-tight ${
                   isDarkBg ? "text-[#F8F8F6]" : "text-[#171717]"
-                } ${
-                  isBold
-                    ? "text-5xl sm:text-6xl"
-                    : isEditorial
-                    ? "text-5xl sm:text-6xl"
-                    : "text-4xl sm:text-5xl"
-                }`}
+                } ${isBold ? "text-5xl sm:text-6xl" : "text-4xl sm:text-5xl"}`}
               >
                 {identity.full_name}
               </h1>
@@ -290,9 +252,7 @@ export default async function PublicIdentityPage({
               </p>
 
               <div
-                className={`flex flex-wrap gap-4 mt-4 ${
-                  isMinimal ? "justify-center" : ""
-                }`}
+                className={`flex flex-wrap gap-4 mt-4 ${isMinimal ? "justify-center" : ""}`}
               >
                 {identity.location && (
                   <span
@@ -302,10 +262,7 @@ export default async function PublicIdentityPage({
                         : "text-[#555] bg-[#F8F8F6] border-[#EAEAEA]"
                     }`}
                   >
-                    <MapPin
-                      className="w-3.5 h-3.5"
-                      style={{ color: theme.accentColor }}
-                    />
+                    <MapPin className="w-3.5 h-3.5" style={{ color: theme.accentColor }} />
                     {identity.location}
                   </span>
                 )}
@@ -318,10 +275,7 @@ export default async function PublicIdentityPage({
                         : "text-[#555] bg-[#F8F8F6] border-[#EAEAEA] hover:bg-white hover:border-[#D0D0D0]"
                     }`}
                   >
-                    <Mail
-                      className="w-3.5 h-3.5"
-                      style={{ color: theme.accentColor }}
-                    />
+                    <Mail className="w-3.5 h-3.5" style={{ color: theme.accentColor }} />
                     Email
                   </a>
                 )}
@@ -329,11 +283,7 @@ export default async function PublicIdentityPage({
             </div>
           </div>
 
-          <div
-            className={`h-px w-full mb-12 ${
-              isDarkBg ? "bg-[#333]" : "bg-[#EAEAEA]"
-            }`}
-          />
+          <div className={`template-divider h-px w-full mb-12 ${isDarkBg ? "bg-[#333]" : "bg-[#EAEAEA]"}`} />
 
           {/* Content Grid */}
           <div
@@ -347,7 +297,7 @@ export default async function PublicIdentityPage({
                 : "md:grid-cols-12"
             }`}
           >
-            {/* Left: Bio + Portfolio */}
+            {/* Left: Bio + Portfolio + all item-based sections */}
             <div
               className={`${
                 isMinimal || isEditorial || isBold ? "" : "md:col-span-7"
@@ -355,7 +305,7 @@ export default async function PublicIdentityPage({
             >
               {showAbout && (
                 <div
-                  className={`space-y-6 rounded-2xl p-4 ${sectionAlignClass("about")}`}
+                  className={`template-section space-y-6 rounded-2xl p-4 ${sectionAlignClass("about")}`}
                   style={sectionStyle("about")}
                 >
                   <h2
@@ -366,6 +316,11 @@ export default async function PublicIdentityPage({
                   >
                     {getHeading("about", "About")}
                   </h2>
+                  {getSubheading("about") && (
+                    <p className={`text-lg font-medium ${isDarkBg ? "text-[#CCCCCC]" : "text-[#555]"} ${isMinimal ? "text-center" : ""}`}>
+                      {getSubheading("about")}
+                    </p>
+                  )}
                   <div
                     className={`prose prose-lg leading-relaxed ${
                       isDarkBg ? "text-[#CCCCCC]" : "text-[#333]"
@@ -380,7 +335,7 @@ export default async function PublicIdentityPage({
 
               {showPortfolio && projects && projects.length > 0 && (
                 <div
-                  className={`space-y-6 rounded-2xl p-4 ${sectionAlignClass("portfolio")}`}
+                  className={`template-section space-y-6 rounded-2xl p-4 ${sectionAlignClass("portfolio")}`}
                   style={sectionStyle("portfolio")}
                 >
                   <h2
@@ -391,11 +346,14 @@ export default async function PublicIdentityPage({
                   >
                     {getHeading("portfolio", "Selected Work")}
                   </h2>
+                  {getSubheading("portfolio") && (
+                    <p className={`text-lg font-medium ${isDarkBg ? "text-[#CCCCCC]" : "text-[#555]"} ${isMinimal ? "text-center" : ""}`}>
+                      {getSubheading("portfolio")}
+                    </p>
+                  )}
                   <div
                     className={`grid gap-6 ${
-                      isMinimal
-                        ? "grid-cols-1"
-                        : "grid-cols-1 sm:grid-cols-2"
+                      isMinimal ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"
                     }`}
                   >
                     {projects.map((project) => (
@@ -454,6 +412,342 @@ export default async function PublicIdentityPage({
                   </div>
                 </div>
               )}
+
+              {/* Skills */}
+              {doc.sections.find((s) => s.type === "skills" && s.visible) && (
+                <div
+                  className={`template-section space-y-6 rounded-2xl p-4 ${sectionAlignClass("skills")}`}
+                  style={sectionStyle("skills")}
+                >
+                  <h2
+                    className={`text-xs font-bold uppercase tracking-widest ${
+                      isMinimal ? "text-center" : ""
+                    }`}
+                    style={{ color: theme.accentColor }}
+                  >
+                    {getHeading("skills", "Skills")}
+                  </h2>
+                  {getSubheading("skills") && (
+                    <p className={`text-lg font-medium ${isDarkBg ? "text-[#CCCCCC]" : "text-[#555]"} ${isMinimal ? "text-center" : ""}`}>
+                      {getSubheading("skills")}
+                    </p>
+                  )}
+                  <div className={`flex flex-wrap gap-2 ${isMinimal ? "justify-center" : ""}`}>
+                    {(doc.sections.find((s) => s.type === "skills")?.content.items || []).map(
+                      (item, idx) => (
+                        <span
+                          key={idx}
+                          className={`px-3 py-1.5 text-sm rounded-full border ${
+                            isDarkBg
+                              ? "bg-[#101114] border-[#333] text-[#CCCCCC]"
+                              : "bg-[#F8F8F6] border-[#EAEAEA] text-[#333]"
+                          }`}
+                        >
+                          {item.name || item.title || ""}
+                        </span>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Services */}
+              {doc.sections.find((s) => s.type === "services" && s.visible) && (
+                <div
+                  className={`template-section space-y-6 rounded-2xl p-4 ${sectionAlignClass("services")}`}
+                  style={sectionStyle("services")}
+                >
+                  <h2
+                    className={`text-xs font-bold uppercase tracking-widest ${
+                      isMinimal ? "text-center" : ""
+                    }`}
+                    style={{ color: theme.accentColor }}
+                  >
+                    {getHeading("services", "Services")}
+                  </h2>
+                  {getSubheading("services") && (
+                    <p className={`text-lg font-medium ${isDarkBg ? "text-[#CCCCCC]" : "text-[#555]"} ${isMinimal ? "text-center" : ""}`}>
+                      {getSubheading("services")}
+                    </p>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {(doc.sections.find((s) => s.type === "services")?.content.items || []).map(
+                      (item, idx) => (
+                        <div
+                          key={idx}
+                          className={`p-5 rounded-2xl border ${
+                            isDarkBg
+                              ? "bg-[#101114] border-[#333]"
+                              : "bg-[#F8F8F6] border-[#EAEAEA]"
+                          }`}
+                        >
+                          <h3
+                            className={`font-semibold mb-1 ${
+                              isDarkBg ? "text-[#F8F8F6]" : "text-[#171717]"
+                            }`}
+                          >
+                            {item.title || "Service"}
+                          </h3>
+                          <p
+                            className={`text-sm ${
+                              isDarkBg ? "text-[#AAAAAA]" : "text-[#777777]"
+                            }`}
+                          >
+                            {item.description || ""}
+                          </p>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Experience */}
+              {doc.sections.find((s) => s.type === "experience" && s.visible) && (
+                <div
+                  className={`template-section space-y-6 rounded-2xl p-4 ${sectionAlignClass("experience")}`}
+                  style={sectionStyle("experience")}
+                >
+                  <h2
+                    className={`text-xs font-bold uppercase tracking-widest ${
+                      isMinimal ? "text-center" : ""
+                    }`}
+                    style={{ color: theme.accentColor }}
+                  >
+                    {getHeading("experience", "Experience")}
+                  </h2>
+                  {getSubheading("experience") && (
+                    <p className={`text-lg font-medium ${isDarkBg ? "text-[#CCCCCC]" : "text-[#555]"} ${isMinimal ? "text-center" : ""}`}>
+                      {getSubheading("experience")}
+                    </p>
+                  )}
+                  <div className="space-y-6">
+                    {(doc.sections.find((s) => s.type === "experience")?.content.items || []).map(
+                      (item, idx) => (
+                        <div
+                          key={idx}
+                          className={`pb-6 border-b last:border-b-0 ${
+                            isDarkBg ? "border-[#333]" : "border-[#EAEAEA]"
+                          }`}
+                        >
+                          <div className="flex items-baseline justify-between gap-4 flex-wrap">
+                            <h3
+                              className={`font-semibold ${
+                                isDarkBg ? "text-[#F8F8F6]" : "text-[#171717]"
+                              }`}
+                            >
+                              {item.role || "Role"}
+                            </h3>
+                            <span
+                              className={`text-xs ${
+                                isDarkBg ? "text-[#AAAAAA]" : "text-[#777777]"
+                              }`}
+                            >
+                              {item.duration || ""}
+                            </span>
+                          </div>
+                          <p
+                            className="text-sm font-medium"
+                            style={{ color: theme.accentColor }}
+                          >
+                            {item.company || ""}
+                          </p>
+                          {item.description && (
+                            <p
+                              className={`text-sm mt-2 ${
+                                isDarkBg ? "text-[#AAAAAA]" : "text-[#777777]"
+                              }`}
+                            >
+                              {item.description}
+                            </p>
+                          )}
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Education */}
+              {doc.sections.find((s) => s.type === "education" && s.visible) && (
+                <div
+                  className={`template-section space-y-6 rounded-2xl p-4 ${sectionAlignClass("education")}`}
+                  style={sectionStyle("education")}
+                >
+                  <h2
+                    className={`text-xs font-bold uppercase tracking-widest ${
+                      isMinimal ? "text-center" : ""
+                    }`}
+                    style={{ color: theme.accentColor }}
+                  >
+                    {getHeading("education", "Education")}
+                  </h2>
+                  {getSubheading("education") && (
+                    <p className={`text-lg font-medium ${isDarkBg ? "text-[#CCCCCC]" : "text-[#555]"} ${isMinimal ? "text-center" : ""}`}>
+                      {getSubheading("education")}
+                    </p>
+                  )}
+                  <div className="space-y-6">
+                    {(doc.sections.find((s) => s.type === "education")?.content.items || []).map(
+                      (item, idx) => (
+                        <div key={idx}>
+                          <div className="flex items-baseline justify-between gap-4 flex-wrap">
+                            <h3
+                              className={`font-semibold ${
+                                isDarkBg ? "text-[#F8F8F6]" : "text-[#171717]"
+                              }`}
+                            >
+                              {item.degree || "Degree"}
+                            </h3>
+                            <span
+                              className={`text-xs ${
+                                isDarkBg ? "text-[#AAAAAA]" : "text-[#777777]"
+                              }`}
+                            >
+                              {item.year || ""}
+                            </span>
+                          </div>
+                          <p
+                            className="text-sm font-medium"
+                            style={{ color: theme.accentColor }}
+                          >
+                            {item.institution || ""}
+                          </p>
+                          {item.description && (
+                            <p
+                              className={`text-sm mt-2 ${
+                                isDarkBg ? "text-[#AAAAAA]" : "text-[#777777]"
+                              }`}
+                            >
+                              {item.description}
+                            </p>
+                          )}
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Testimonials */}
+              {doc.sections.find((s) => s.type === "testimonials" && s.visible) && (
+                <div
+                  className={`template-section space-y-6 rounded-2xl p-4 ${sectionAlignClass("testimonials")}`}
+                  style={sectionStyle("testimonials")}
+                >
+                  <h2
+                    className={`text-xs font-bold uppercase tracking-widest ${
+                      isMinimal ? "text-center" : ""
+                    }`}
+                    style={{ color: theme.accentColor }}
+                  >
+                    {getHeading("testimonials", "Testimonials")}
+                  </h2>
+                  {getSubheading("testimonials") && (
+                    <p className={`text-lg font-medium ${isDarkBg ? "text-[#CCCCCC]" : "text-[#555]"} ${isMinimal ? "text-center" : ""}`}>
+                      {getSubheading("testimonials")}
+                    </p>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {(doc.sections.find((s) => s.type === "testimonials")?.content.items || []).map(
+                      (item, idx) => (
+                        <blockquote
+                          key={idx}
+                          className={`p-5 rounded-2xl border ${
+                            isDarkBg
+                              ? "bg-[#101114] border-[#333]"
+                              : "bg-[#F8F8F6] border-[#EAEAEA]"
+                          }`}
+                        >
+                          <p
+                            className={`text-sm italic mb-3 ${
+                              isDarkBg ? "text-[#CCCCCC]" : "text-[#333]"
+                            }`}
+                          >
+                            &ldquo;{item.quote || ""}&rdquo;
+                          </p>
+                          <footer
+                            className={`text-xs font-semibold ${
+                              isDarkBg ? "text-[#F8F8F6]" : "text-[#171717]"
+                            }`}
+                          >
+                            {item.author || "Author"}
+                            {item.role && (
+                              <span
+                                className={`font-normal ${
+                                  isDarkBg ? "text-[#AAAAAA]" : "text-[#777777]"
+                                }`}
+                              >
+                                {" "}
+                                · {item.role}
+                              </span>
+                            )}
+                          </footer>
+                        </blockquote>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Achievements */}
+              {doc.sections.find((s) => s.type === "achievements" && s.visible) && (
+                <div
+                  className={`template-section space-y-6 rounded-2xl p-4 ${sectionAlignClass("achievements")}`}
+                  style={sectionStyle("achievements")}
+                >
+                  <h2
+                    className={`text-xs font-bold uppercase tracking-widest ${
+                      isMinimal ? "text-center" : ""
+                    }`}
+                    style={{ color: theme.accentColor }}
+                  >
+                    {getHeading("achievements", "Achievements")}
+                  </h2>
+                  {getSubheading("achievements") && (
+                    <p className={`text-lg font-medium ${isDarkBg ? "text-[#CCCCCC]" : "text-[#555]"} ${isMinimal ? "text-center" : ""}`}>
+                      {getSubheading("achievements")}
+                    </p>
+                  )}
+                  <div className="space-y-4">
+                    {(doc.sections.find((s) => s.type === "achievements")?.content.items || []).map(
+                      (item, idx) => (
+                        <div
+                          key={idx}
+                          className={`flex items-baseline gap-4 pb-4 border-b last:border-b-0 ${
+                            isDarkBg ? "border-[#333]" : "border-[#EAEAEA]"
+                          }`}
+                        >
+                          <span
+                            className="text-xs font-semibold"
+                            style={{ color: theme.accentColor }}
+                          >
+                            {item.year || ""}
+                          </span>
+                          <div className="flex-1">
+                            <h3
+                              className={`font-semibold ${
+                                isDarkBg ? "text-[#F8F8F6]" : "text-[#171717]"
+                              }`}
+                            >
+                              {item.title || "Achievement"}
+                            </h3>
+                            {item.description && (
+                              <p
+                                className={`text-sm mt-1 ${
+                                  isDarkBg ? "text-[#AAAAAA]" : "text-[#777777]"
+                                }`}
+                              >
+                                {item.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Right: Contact */}
@@ -482,6 +776,11 @@ export default async function PublicIdentityPage({
                   >
                     {getHeading("contact", "Get in touch")}
                   </h3>
+                  {getSubheading("contact") && (
+                    <p className={`text-sm mb-3 ${isDarkBg ? "text-[#AAAAAA]" : "text-[#777777]"}`}>
+                      {getSubheading("contact")}
+                    </p>
+                  )}
                   <ContactForm identityId={identity.id} />
                 </div>
               </div>
