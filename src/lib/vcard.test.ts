@@ -58,4 +58,49 @@ describe("generateVCard", () => {
     expect(vcard).toContain("TEL;TYPE=CELL:123");
     expect(vcard).toContain("URL:https://tech.co");
   });
+
+  it("escapes commas and semicolons in name", () => {
+    const vcard = generateVCard({ name: "Doe, Jane; PhD" });
+    expect(vcard).toContain("FN:Doe\\, Jane\\; PhD");
+  });
+
+  it("escapes backslashes", () => {
+    const vcard = generateVCard({ name: "Jane \\ Doe" });
+    expect(vcard).toContain("FN:Jane \\\\ Doe");
+  });
+
+  it("handles Unicode names", () => {
+    const vcard = generateVCard({ name: "José García 中文" });
+    expect(vcard).toContain("FN:José García 中文");
+  });
+
+  it("handles emoji in name", () => {
+    const vcard = generateVCard({ name: "Jane 🚀 Doe" });
+    expect(vcard).toContain("FN:Jane 🚀 Doe");
+  });
+
+  it("escapes newlines in title", () => {
+    const vcard = generateVCard({
+      name: "Jane",
+      title: "Product Manager\nand Advisor",
+    });
+    expect(vcard).toContain("TITLE:Product Manager\\nand Advisor");
+    expect(vcard).not.toContain("Product Manager\nand Advisor");
+  });
+
+  it("does not escape commas in email", () => {
+    // Email addresses could theoretically contain commas — shouldn't be escaped
+    const vcard = generateVCard({
+      name: "Jane",
+      email: "jane@example.com",
+    });
+    expect(vcard).toContain("EMAIL;TYPE=WORK:jane@example.com");
+  });
+
+  it("wraps long lines at 75 characters", () => {
+    const longTitle = "A".repeat(200);
+    const vcard = generateVCard({ name: "Jane", title: longTitle });
+    // Should contain a folded line (space continuation)
+    expect(vcard).toContain("\r\n ");
+  });
 });

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Plus, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AnimatedGrid, AnimatedCard } from "@/components/dashboard/animated-grid";
+import { PortfolioReorderButtons } from "@/components/dashboard/portfolio-reorder-actions";
 
 export default async function PortfolioPage() {
   const supabase = await createClient();
@@ -21,6 +22,7 @@ export default async function PortfolioPage() {
     .from("portfolio_projects")
     .select("*, identities(full_name)")
     .in("identity_id", identityIds)
+    .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
 
   return (
@@ -53,7 +55,9 @@ export default async function PortfolioPage() {
         </div>
       ) : (
         <AnimatedGrid>
-          {projects.map((project) => (
+          {projects.map((project, index) => {
+            const orderedIds = projects.map((p) => p.id);
+            return (
             <AnimatedCard key={project.id}>
               <div className="bg-white border border-[#EAEAEA] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow h-full flex flex-col">
                 <div className="h-48 bg-[#F8F8F6] relative overflow-hidden">
@@ -77,17 +81,25 @@ export default async function PortfolioPage() {
                     <span className="text-xs font-medium text-[#777777]">
                       {project.category || "General"}
                     </span>
-                    <Link 
-                      href={`/dashboard/portfolio/${project.id}`}
-                      className="text-sm font-medium text-[#7657F6] hover:text-[#6344e5]"
-                    >
-                      Edit
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <PortfolioReorderButtons
+                        projectId={project.id}
+                        orderedIds={orderedIds}
+                        index={index}
+                      />
+                      <Link 
+                        href={`/dashboard/portfolio/${project.id}`}
+                        className="text-sm font-medium text-[#7657F6] hover:text-[#6344e5]"
+                      >
+                        Edit
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
-            </AnimatedCard>
-          ))}
+              </AnimatedCard>
+            );
+          })}
         </AnimatedGrid>
       )}
     </div>

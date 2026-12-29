@@ -14,6 +14,9 @@ const updateCardSchema = z.object({
   website: z.string().max(300).nullable(),
   is_published: z.boolean(),
   visibility: z.enum(["public", "unlisted", "private"]),
+  brand_color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  background_color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  accent_style: z.enum(["gradient", "solid", "minimal"]).optional(),
 });
 
 export async function updateCard(input: unknown) {
@@ -48,6 +51,9 @@ export async function updateCard(input: unknown) {
         website: parsed.data.website,
         is_published: parsed.data.is_published,
         visibility: parsed.data.visibility,
+        brand_color: parsed.data.brand_color,
+        background_color: parsed.data.background_color,
+        accent_style: parsed.data.accent_style,
       })
       .eq("id", parsed.data.id);
 

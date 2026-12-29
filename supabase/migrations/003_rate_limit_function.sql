@@ -22,11 +22,15 @@ BEGIN
   DELETE FROM public.contact_rate_limits
   WHERE created_at < window_start;
 
-  SELECT COUNT(*) INTO recent_count
-  FROM public.contact_rate_limits
+  PERFORM id FROM public.contact_rate_limits
   WHERE ip_hash = p_ip_hash
     AND created_at >= window_start
   FOR UPDATE;
+
+  SELECT COUNT(*) INTO recent_count
+  FROM public.contact_rate_limits
+  WHERE ip_hash = p_ip_hash
+    AND created_at >= window_start;
 
   IF recent_count >= p_max_requests THEN
     RETURN false;
@@ -41,7 +45,6 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.check_contact_rate_limit(text, int, int) TO anon, authenticated;
 
--- Cleanup helper (best-effort)
 CREATE OR REPLACE FUNCTION public.cleanup_old_rate_limits()
 RETURNS void
 LANGUAGE plpgsql

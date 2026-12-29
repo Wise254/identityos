@@ -18,6 +18,9 @@ type Card = {
   website: string | null;
   is_published?: boolean | null;
   visibility?: string | null;
+  brand_color?: string | null;
+  background_color?: string | null;
+  accent_style?: string | null;
 };
 
 export function CardEditForm({ card }: { card: Card }) {
@@ -29,6 +32,9 @@ export function CardEditForm({ card }: { card: Card }) {
   const [website, setWebsite] = useState(card.website || "");
   const [isPublished, setIsPublished] = useState(card.is_published ?? true);
   const [visibility, setVisibility] = useState(card.visibility || "public");
+  const [brandColor, setBrandColor] = useState(card.brand_color || "#7657F6");
+  const [backgroundColor, setBackgroundColor] = useState(card.background_color || "#FFFFFF");
+  const [accentStyle, setAccentStyle] = useState(card.accent_style || "gradient");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
@@ -49,6 +55,9 @@ export function CardEditForm({ card }: { card: Card }) {
       website: website || null,
       is_published: isPublished,
       visibility,
+      brand_color: brandColor,
+      background_color: backgroundColor,
+      accent_style: accentStyle,
     });
 
     if (!result.success) {
@@ -128,6 +137,83 @@ export function CardEditForm({ card }: { card: Card }) {
           <option value="unlisted">Unlisted — direct link only</option>
           <option value="private">Private — only you can see</option>
         </select>
+      </div>
+
+      <div className="pt-6 border-t border-[#EAEAEA] space-y-4">
+        <h3 className="text-sm font-semibold text-[#171717]">Card Appearance</h3>
+
+        <div className="space-y-2">
+          <Label htmlFor="brandColor">Brand Color</Label>
+          <div className="flex items-center gap-3">
+            <input
+              id="brandColor"
+              type="color"
+              value={brandColor}
+              onChange={(e) => setBrandColor(e.target.value)}
+              className="w-12 h-10 rounded border border-[#EAEAEA] cursor-pointer"
+            />
+            <Input
+              value={brandColor}
+              onChange={(e) => setBrandColor(e.target.value)}
+              placeholder="#7657F6"
+              className="w-32 font-mono text-sm"
+            />
+            <div className="flex gap-2 ml-auto">
+              {["#7657F6", "#101114", "#16865B", "#D94B55", "#D99A35"].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setBrandColor(c)}
+                  className="w-8 h-8 rounded-full border-2 border-[#EAEAEA] hover:scale-110 transition-transform"
+                  style={{ backgroundColor: c }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="backgroundColor">Background Color</Label>
+          <div className="flex items-center gap-3">
+            <input
+              id="backgroundColor"
+              type="color"
+              value={backgroundColor}
+              onChange={(e) => setBackgroundColor(e.target.value)}
+              className="w-12 h-10 rounded border border-[#EAEAEA] cursor-pointer"
+            />
+            <Input
+              value={backgroundColor}
+              onChange={(e) => setBackgroundColor(e.target.value)}
+              placeholder="#FFFFFF"
+              className="w-32 font-mono text-sm"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="accentStyle">Accent Style</Label>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { value: "gradient", label: "Gradient" },
+              { value: "solid", label: "Solid" },
+              { value: "minimal", label: "Minimal" },
+            ].map((s) => (
+              <button
+                key={s.value}
+                type="button"
+                onClick={() => setAccentStyle(s.value)}
+                className={`p-2 border rounded-lg text-xs font-medium ${
+                  accentStyle === s.value
+                    ? "border-[#7657F6] bg-[#F0ECFF] text-[#7657F6]"
+                    : "border-[#EAEAEA] text-[#777777]"
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="space-y-2">

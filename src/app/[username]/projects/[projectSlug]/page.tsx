@@ -135,8 +135,65 @@ export default async function ProjectDetailPage({
           </div>
         )}
 
-        {/* Detailed description */}
-        {project.detailed_description && (
+                {/* Gallery */}
+                {project.gallery_urls && project.gallery_urls.length > 0 && (
+          <div className="mb-12">
+            <h2 className="text-sm font-bold uppercase tracking-widest mb-4" style={{ color: theme.accentColor }}>
+              Gallery
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {project.gallery_urls.map((url: string, idx: number) => (
+                <div key={idx} className="aspect-square rounded-2xl overflow-hidden border border-[#EAEAEA]">
+                  <img
+                    src={url}
+                    alt={`Gallery ${idx + 1}`}
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Case study sections */}
+        {project.problem && (
+          <div className="mb-8">
+            <h2 className="text-sm font-bold uppercase tracking-widest mb-3" style={{ color: theme.accentColor }}>
+              Problem
+            </h2>
+            <p className="text-[#333] leading-relaxed whitespace-pre-wrap">{project.problem}</p>
+          </div>
+        )}
+
+        {project.process && (
+          <div className="mb-8">
+            <h2 className="text-sm font-bold uppercase tracking-widest mb-3" style={{ color: theme.accentColor }}>
+              Process
+            </h2>
+            <p className="text-[#333] leading-relaxed whitespace-pre-wrap">{project.process}</p>
+          </div>
+        )}
+
+        {project.solution && (
+          <div className="mb-8">
+            <h2 className="text-sm font-bold uppercase tracking-widest mb-3" style={{ color: theme.accentColor }}>
+              Solution
+            </h2>
+            <p className="text-[#333] leading-relaxed whitespace-pre-wrap">{project.solution}</p>
+          </div>
+        )}
+
+        {project.results && (
+          <div className="mb-8">
+            <h2 className="text-sm font-bold uppercase tracking-widest mb-3" style={{ color: theme.accentColor }}>
+              Results
+            </h2>
+            <p className="text-[#333] leading-relaxed whitespace-pre-wrap">{project.results}</p>
+          </div>
+        )}
+
+        {/* Detailed description (fallback if no structured sections) */}
+        {project.detailed_description && !project.problem && !project.process && !project.solution && !project.results && (
           <div className="prose prose-lg max-w-none text-[#333] leading-relaxed whitespace-pre-wrap">
             {project.detailed_description}
           </div>

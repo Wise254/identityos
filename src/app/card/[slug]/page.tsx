@@ -1,9 +1,20 @@
+import type { CSSProperties } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { Mail, Phone, Globe, Building2 } from "lucide-react";
 import { SaveContactButton } from "@/components/public/save-contact-button";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+function isColorDark(hex: string): boolean {
+  const clean = hex.replace("#", "");
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.5;
+}
 
 export default async function PublicCardPage({
   params,
@@ -25,44 +36,94 @@ export default async function PublicCardPage({
     notFound();
   }
 
+  const brandColor = card.brand_color || "#7657F6";
+  const bgColor = card.background_color || "#FFFFFF";
+  const accentStyle = card.accent_style || "gradient";
+
+  const headerStyle: CSSProperties =
+    accentStyle === "gradient"
+      ? { background: `linear-gradient(135deg, ${brandColor}, ${brandColor}DD)` }
+      : accentStyle === "solid"
+      ? { background: brandColor }
+      : { background: "transparent" };
+
+  const isDarkBg = bgColor.toLowerCase() !== "#ffffff" && isColorDark(bgColor);
+  const textPrimary = isDarkBg ? "#F8F8F6" : "#171717";
+  const textSecondary = isDarkBg ? "#AAAAAA" : "#777777";
+
   return (
     <div className="min-h-screen bg-[#101114] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden">
-        
-        {/* Header / Brand */}
-        <div className="h-32 bg-gradient-to-br from-[#7657F6] to-[#5B3FE0] relative">
+      <div
+        className="w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden"
+        style={{ backgroundColor: bgColor }}
+      >
+        {/* Header */}
+        <div className="h-32 relative" style={headerStyle}>
           <div className="absolute -bottom-12 left-1/2 -translate-x-1/2">
-            <div className="w-24 h-24 rounded-full bg-white shadow-lg flex items-center justify-center text-3xl font-bold text-[#7657F6] border-4 border-white">
+            <div
+              className="w-24 h-24 rounded-full bg-white shadow-lg flex items-center justify-center text-3xl font-bold border-4 border-white"
+              style={{ color: brandColor }}
+            >
               {card.name?.charAt(0) || "?"}
             </div>
           </div>
         </div>
 
         <div className="pt-16 px-6 pb-8 text-center">
-          <h1 className="text-2xl font-bold text-[#171717]">{card.name}</h1>
+          <h1 className="text-2xl font-bold" style={{ color: textPrimary }}>
+            {card.name}
+          </h1>
           {card.title && (
-            <p className="text-sm text-[#777777] mt-1">{card.title}</p>
+            <p className="text-sm mt-1" style={{ color: textSecondary }}>
+              {card.title}
+            </p>
           )}
           {card.company && (
-            <p className="text-sm font-medium text-[#171717] mt-1 flex items-center justify-center gap-1">
+            <p
+              className="text-sm font-medium mt-1 flex items-center justify-center gap-1"
+              style={{ color: textPrimary }}
+            >
               <Building2 className="w-3 h-3" /> {card.company}
             </p>
           )}
 
           <div className="mt-8 space-y-3">
             {card.email && (
-              <a href={`mailto:${card.email}`} className="flex items-center justify-center gap-3 w-full p-3 bg-[#F8F8F6] rounded-xl text-sm font-medium text-[#171717] hover:bg-[#F0ECFF] transition-colors">
-                <Mail className="w-4 h-4 text-[#7657F6]" /> {card.email}
+              <a
+                href={`mailto:${card.email}`}
+                className="flex items-center justify-center gap-3 w-full p-3 rounded-xl text-sm font-medium transition-colors"
+                style={{
+                  backgroundColor: isDarkBg ? "rgba(255,255,255,0.05)" : "#F8F8F6",
+                  color: textPrimary,
+                }}
+              >
+                <Mail className="w-4 h-4" style={{ color: brandColor }} /> {card.email}
               </a>
             )}
             {card.phone && (
-              <a href={`tel:${card.phone}`} className="flex items-center justify-center gap-3 w-full p-3 bg-[#F8F8F6] rounded-xl text-sm font-medium text-[#171717] hover:bg-[#F0ECFF] transition-colors">
-                <Phone className="w-4 h-4 text-[#7657F6]" /> {card.phone}
+              <a
+                href={`tel:${card.phone}`}
+                className="flex items-center justify-center gap-3 w-full p-3 rounded-xl text-sm font-medium transition-colors"
+                style={{
+                  backgroundColor: isDarkBg ? "rgba(255,255,255,0.05)" : "#F8F8F6",
+                  color: textPrimary,
+                }}
+              >
+                <Phone className="w-4 h-4" style={{ color: brandColor }} /> {card.phone}
               </a>
             )}
             {card.website && (
-              <a href={card.website} target="_blank" className="flex items-center justify-center gap-3 w-full p-3 bg-[#F8F8F6] rounded-xl text-sm font-medium text-[#171717] hover:bg-[#F0ECFF] transition-colors">
-                <Globe className="w-4 h-4 text-[#7657F6]" /> {card.website.replace(/^https?:\/\//, '')}
+              <a
+                href={card.website}
+                target="_blank"
+                className="flex items-center justify-center gap-3 w-full p-3 rounded-xl text-sm font-medium transition-colors"
+                style={{
+                  backgroundColor: isDarkBg ? "rgba(255,255,255,0.05)" : "#F8F8F6",
+                  color: textPrimary,
+                }}
+              >
+                <Globe className="w-4 h-4" style={{ color: brandColor }} />{" "}
+                {card.website.replace(/^https?:\/\//, "")}
               </a>
             )}
           </div>
