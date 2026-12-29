@@ -112,17 +112,27 @@
 - All 12 templates visibly distinct
 - All section types render on public page
 
-## Phase 4 — Portfolio, Cards, Contact
-- [ ] Project gallery support
-- [ ] Project reordering
-- [ ] Extended case-study fields (problem/process/solution/results)
-- [ ] Card visibility controls
-- [ ] Card styling customization
-- [ ] vCard escaping for special chars
-- [ ] Contact inbox: mark read/unread, archive, search, filter
-- [ ] Contact rate limiter atomic (see 1.3)
+## Phase 4 — Portfolio, Cards, and Contact ✅ COMPLETE
 
----
+- [x] Extended portfolio fields: role, duration, client, problem, process, solution, results, live_url, repo_url
+- [x] Portfolio gallery (multiple images per project, upload/remove, rendered on public detail page)
+- [x] Portfolio project reorder (▲▼ buttons on dashboard list, persisted via sort_order)
+- [x] Public portfolio grid respects sort_order
+- [x] Card customization: brand_color, background_color, accent_style (gradient/solid/minimal)
+- [x] Public card page renders custom colors + auto dark-mode text contrast
+- [x] vCard Unicode-safe escaping (commas, semicolons, backslashes, newlines, Unicode, emoji, line folding at 75 octets)
+- [x] 11 vCard unit tests passing
+- [x] Contact rate limit function fixed (FOR UPDATE with aggregate issue resolved)
+- [x] Inbox: mark read/unread, archive, unarchive, delete
+- [x] Inbox: search by name/email/message, filter by identity
+- [x] Inbox: tabs for Inbox vs Archived
+
+**Phase 4 verified:**
+- `npx tsc --noEmit` → clean
+- `npm run lint` → 0 errors
+- `npm test` → 21 tests passing (vCard + templates + website-document + section-visibility)
+- Contact form succeeds (rate limit function fixed)
+- All gallery/reorder/customization/inbox features work
 
 ## Phase 5 — Analytics
 - [ ] Confirm no fabricated unique-visitor calculation exists
