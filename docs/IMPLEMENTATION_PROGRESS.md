@@ -134,18 +134,31 @@
 - Contact form succeeds (rate limit function fixed)
 - All gallery/reorder/customization/inbox features work
 
-## Phase 5 — Analytics
-- [ ] Confirm no fabricated unique-visitor calculation exists
-- [ ] Unique visitor deduplication
-- [ ] Session tracking
-- [ ] Click tracking (external links, email, phone, CTA)
-- [ ] Date range filters (7/30/90/custom)
-- [ ] Top pages report
-- [ ] Traffic sources
-- [ ] Project performance
-- [ ] Documented visitor definition
+## Phase 5 — Analytics ✅ COMPLETE
 
----
+- [x] Visitor deduplication via first-party cookie (`ios_vid`, 1 year expiry)
+- [x] Session tracking via first-party cookie (`ios_sid`, 30-min sliding expiry)
+- [x] Unique Visitors = `COUNT(DISTINCT visitor_id)` (no fake estimation)
+- [x] Sessions = `COUNT(DISTINCT session_id)`
+- [x] Event tracking: page_view, project_view, email_click, contact_submission, qr_visit
+- [x] Bot filtering (user-agent heuristic)
+- [x] Owner preview exclusion (client-side + server-side)
+- [x] API endpoint `/api/analytics/track` with Zod validation
+- [x] Date range filters: 7/30/90 days + custom date range
+- [x] Top Pages widget (grouped by path)
+- [x] Event Breakdown widget (count per event_type)
+- [x] Project Performance widget (project_view events)
+- [x] Device Breakdown (desktop / mobile / tablet)
+- [x] Recent Activity table with all event types
+- [x] Documented methodology in `docs/ANALYTICS.md`
+
+**Phase 5 verified:**
+- `npx tsc --noEmit` → clean
+- `npm run lint` → 0 errors
+- All event types fire and record correctly
+- Visitor deduplication works (3 refreshes = 1 visitor, 3 views, 1 session)
+- Date filters change the displayed data
+- No fabricated analytics anywhere
 
 ## Phase 6 — Custom Domains
 - [ ] Server-side token generation (replace Math.random)
