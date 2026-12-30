@@ -53,8 +53,8 @@ export default async function CardsPage() {
                     {card.name?.charAt(0) || "?"}
                   </div>
                   <div className="bg-white p-1.5 border border-[#EAEAEA] rounded-lg">
-                    <QRCodeSVG 
-                      value={`${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/card/${card.slug}`} 
+                  <QRCodeSVG 
+                      value={`${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/card/${card.slug}?src=qr`} 
                       size={48}
                     />
                   </div>

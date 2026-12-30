@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, Code, Clock, User } from "lucide-react";
+import { AnalyticsTracker } from "@/components/public/analytics-tracker";
 
 export const dynamic = 'force-dynamic';
 
@@ -40,15 +41,23 @@ export default async function ProjectDetailPage({
     .eq("is_published", true)
     .single();
 
-  if (!project) {
-    notFound();
-  }
-
-  const theme = identity.theme_config || { accentColor: "#7657F6", layout: "classic" };
+    if (!project) {
+      notFound();
+    }
+  
+    const { data: { user: currentUser } } = await supabase.auth.getUser();
+    const isOwner = currentUser?.id === identity.user_id;
+  
+    const theme = identity.theme_config || { accentColor: "#7657F6", layout: "classic" };
   const isMinimal = theme.layout === "minimal";
 
   return (
     <div className={`min-h-screen ${isMinimal ? "bg-[#F9F9F8]" : "bg-[#F8F8F6]"}`}>
+      <AnalyticsTracker
+        identityId={identity.id}
+        isOwner={isOwner}
+        eventType="project_view"
+      />
       {/* Nav */}
       <nav className="border-b border-[#EAEAEA] bg-white">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">

@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
 import { MapPin, Mail } from "lucide-react";
 import Link from "next/link";
 import { ContactForm } from "@/components/public/contact-form";
+import { AnalyticsTracker } from "@/components/public/analytics-tracker";
+import { TrackedLink } from "@/components/public/tracked-link";
 import { isSectionVisible } from "@/lib/section-visibility";
 import { normalizeDocument, SectionType } from "@/lib/website-document";
 
@@ -47,33 +48,12 @@ export default async function PublicIdentityPage({
     notFound();
   }
 
-  // Track analytics ONLY for real visitor views
-  if (!isOwner) {
-    const headersList = await headers();
-    const userAgent = headersList.get("user-agent") || "";
-
-    let deviceType = "desktop";
-    if (/mobile/i.test(userAgent)) deviceType = "mobile";
-    else if (/tablet|ipad/i.test(userAgent)) deviceType = "tablet";
-
-    supabase
-      .from("analytics_events")
-      .insert({
-        identity_id: identity.id,
-        event_type: "page_view",
-        path: `/${username}`,
-        device_type: deviceType,
-      })
-      .then(({ error }) => {
-        if (error) console.error("Analytics insert error:", error);
-      });
-  }
-
   const { data: projects } = await supabase
     .from("portfolio_projects")
     .select("*")
     .eq("identity_id", identity.id)
     .eq("is_published", true)
+    .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
 
   const theme = identity.theme_config || {
@@ -144,6 +124,8 @@ export default async function PublicIdentityPage({
           : "bg-[#F8F8F6]"
       }`}
     >
+      <AnalyticsTracker identityId={identity.id} isOwner={isOwner} />
+
       {isOwner && !identity.is_published && (
         <div className="bg-[#D99A35] text-white text-center text-sm py-2 font-medium relative z-50">
           You are viewing a draft — this page is not publicly visible.
@@ -236,7 +218,7 @@ export default async function PublicIdentityPage({
             </div>
 
             <div className="flex-1 pb-2">
-            <h1
+              <h1
                 className={`template-name font-bold tracking-tight ${
                   isDarkBg ? "text-[#F8F8F6]" : "text-[#171717]"
                 } ${isBold ? "text-5xl sm:text-6xl" : "text-4xl sm:text-5xl"}`}
@@ -267,7 +249,9 @@ export default async function PublicIdentityPage({
                   </span>
                 )}
                 {identity.contact_email && (
-                  <a
+                  <TrackedLink
+                    identityId={identity.id}
+                    eventType="email_click"
                     href={`mailto:${identity.contact_email}`}
                     className={`inline-flex items-center gap-2 text-sm px-3 py-1.5 rounded-full border transition-colors ${
                       isDarkBg
@@ -277,7 +261,7 @@ export default async function PublicIdentityPage({
                   >
                     <Mail className="w-3.5 h-3.5" style={{ color: theme.accentColor }} />
                     Email
-                  </a>
+                  </TrackedLink>
                 )}
               </div>
             </div>
@@ -297,7 +281,6 @@ export default async function PublicIdentityPage({
                 : "md:grid-cols-12"
             }`}
           >
-            {/* Left: Bio + Portfolio + all item-based sections */}
             <div
               className={`${
                 isMinimal || isEditorial || isBold ? "" : "md:col-span-7"

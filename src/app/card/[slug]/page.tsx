@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import { Mail, Phone, Globe, Building2 } from "lucide-react";
 import { SaveContactButton } from "@/components/public/save-contact-button";
+import { QRVisitTracker } from "@/components/public/qr-visit-tracker";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,7 @@ export default async function PublicCardPage({
 
   return (
     <div className="min-h-screen bg-[#101114] flex items-center justify-center p-4">
+      <QRVisitTracker identityId={card.identity_id || null} />
       <div
         className="w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden"
         style={{ backgroundColor: bgColor }}

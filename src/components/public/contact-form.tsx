@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { submitContact } from "@/app/actions/contact";
+import { trackEvent } from "@/lib/track";
 
 export function ContactForm({ identityId }: { identityId: string }) {
   const [name, setName] = useState("");
@@ -45,6 +46,12 @@ export function ContactForm({ identityId }: { identityId: string }) {
       setName("");
       setEmail("");
       setMessage("");
+      // Track the submission as an analytics event
+      trackEvent({
+        identityId,
+        eventType: "contact_submission",
+        path: window.location.pathname,
+      });
     } else {
       setErrorMessage(result.error || "Something went wrong.");
       setStatus("error");
